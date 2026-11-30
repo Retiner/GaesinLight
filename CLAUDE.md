@@ -3,6 +3,16 @@
 ## 작업 파일 위치 규칙 (2026-11-30 사용자 지시)
 - AI가 만드는 작업 파일(스크립트·백업·검증 결과·생성 소리·공유 압축)은 `C:/lightgame` 안에 두지 않고 `C:/lightgame_ai`에 둔다. 프로젝트 작업 기록은 `C:/lightgame_ai/Work/GaesinLight-<날짜>/`, 공유 압축은 `C:/lightgame_ai/공유_<날짜>/`, 소리 도구는 `C:/lightgame_ai/Tools/GameAudio`. 프로젝트 안에는 실제 게임 에셋과 문서(CLAUDE.md·AGENTS.md·BP_STRUCTURE.md·가이드)만. 이전 AI(Codex 등)가 Saved에 남긴 작업 폴더 13개도 같은 날 `C:/lightgame_ai/Work/GaesinLight-이전작업/`으로 옮김(문서 경로 갱신, Saved/MaterialStats는 엔진 출력이라 유지).
 
+## 2026-11-30 패키징 설정·시험 패키징
+- 설정: DefaultEngine GlobalDefaultGameMode 없는 /Game/FirstPerson → BP_RealGameMode. DefaultGame에 ProjectDisplayedTitle "SPECTRUM", ProjectVersion 1.0.0, Description, ProjectPackagingSettings(Shipping·ForDistribution·IncludePrerequisites·Pak·IoStore, MapsToCook 9개: MainManu·Tutorial+Red·Green·Blue·Level_Main_1~3·Level_Ending_1·2 — 테스트 맵 제외). 회사·저작권 비움(사용자 미지정). 리디렉터 정리는 레벨 재저장이 필요해 안 함. 설정 백업 `C:/lightgame_ai/Work/GaesinLight-20261130/Packaging`.
+- 버그 발견·수정: 패키지가 메뉴를 건너뛰고 Tutorial+Red로 시작 → 원인 `Config/UserEngine.ini`(".git/info/exclude"로 제외된 로컬 파일, "CJS preview" 메모)의 `GameDefaultMap=Tutorial+Red`가 DefaultEngine의 MainManu를 덮어씀. 그 줄만 삭제(EditorStartupMap 줄은 유지, 백업 UserEngine.ini.bak). 교훈: 패키징 전 Config/User*.ini 확인.
+- 결과 `C:/lightgame_ai/Packaged/SPECTRUM_1.0.0/Windows`(695MB, GaesinLight.exe 실행). 확인: 쿡 경고 1개(BP_SignalDelay 주석 노드 GUID, 무해), 아이콘 A가 exe 2개에 들어감, 스플래시 3 표시, 창 제목 SPECTRUM, 개발 빌드 로그로 MainManu 시작 확인, 메뉴·설정 창 표시. 메뉴에서 "Non-Focusable widget" 로그 1줄(기존). 설정 창 콤보박스 글자가 어두워 안 보이는 듯(기존 UI, 미수정). 플레이 전체 흐름은 사용자 확인 전. 커밋 없음.
+
+## 2026-11-30 실행 파일 아이콘·시작 스플래시
+- 사용자가 시안(메뉴 글꼴 ChaiHwaljjak, 어두운 연구소 + RGB 빛) 중 아이콘 A(수광체 큐브에 RGB 빛 세 줄기)·스플래시 3(SPECTRUM 제목 + 연구소 격자 + 얇은 RGB 선, "불러오는 중...")을 선택.
+- 넣은 위치(엔진 코드로 확인): 아이콘 `Build/Windows/Application.ico`(256/128/64/48/32/16, UBT가 게임 exe를 빌드할 때 넣음 — 이 프로젝트는 VS 2026으로 게임 exe를 빌드하는 구조라 적용됨), 게임 스플래시 `Content/Splash/Splash.bmp`(720x370, 에디터 스플래시는 기본값 유지). 시안·스크립트 `C:/lightgame_ai/Branding`. 패키징으로 실제 적용 확인 전, 커밋 없음.
+- 패키징 전 남은 설정(사용자에게 안내만 함): 기본 게임 모드가 없는 /Game/FirstPerson 에셋을 가리킴, 넣을 맵 목록 비어 있음(테스트 맵 포함됨), Shipping·배포용·창 제목·exe 정보(회사·저작권·버전), 리디렉터 정리.
+
 ## 2026-11-30 깃 푸시·공유 압축
 - 사용자 요청으로 main에 커밋·푸시 `9482155`(104파일: 팀원 브랜치 BP·데이터, 음성·자막, 효과음·브금, 문서). 레벨(Content/Code/Levels)은 사용자 지시로 커밋 제외 → 깃에는 예전 레벨이 남고 최신 레벨은 압축본으로 공유(아래 2026-11-30 기록들의 "커밋 없음"은 이 커밋으로 해소, 레벨만 미커밋). Content/Assets는 원래 .gitignore. Claude 표기 없음.
 - 공유 압축 `C:/lightgame_ai/공유_20261130`: Levels.zip(umap 12개 최상위), Assets.zip(146파일), GaesinLight_전체_20261130.zip(.git 포함, Saved·Intermediate·DerivedDataCache·Binaries 제외, 187MB). 팀원 브랜치 codex/local-blueprints-levels-20261122는 병합 커밋 없이 파일만 반영했으므로 팀원이 그 브랜치로 PR을 열면 BP 충돌이 날 수 있음.
