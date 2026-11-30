@@ -97,6 +97,14 @@
 
 <!-- ===================== 최근 변경 ===================== -->
 <details class="chapter" id="changes" open><summary><span class="chapter-number">★</span>최근 변경</summary><div class="chapter-body">
+<p><strong>2026-11-30 — 엔딩 연출</strong></p><ul><li>배드 엔딩: 감금 대사가 끝난 뒤(약 25초) 바닥 해치가 열려 떨어집니다(<code>GlassWall_Delay</code> 지연 25초). 진엔딩: 엘리베이터가 출발하면 브금이 아주 작게 시작해 20m 올라가는 동안 정상 크기로 커집니다.</li></ul>
+<p><strong>2026-11-30 — 해치 소리 줄임, 체크포인트 소리 뺌</strong></p><ul><li>해치가 여러 개 한꺼번에 열릴 때 소리가 겹쳐 너무 커서, 해치 소리는 동시에 2개까지만 나고 음량도 절반으로 줄였습니다. 낙하 블록의 떨어짐·충돌 소리도 같은 순간 여러 개가 떨어질 때 겹치지 않게 동시에 2개까지만 납니다. 체크포인트 저장음은 뺐습니다.</li></ul>
+<p><strong>2026-11-30 — 효과음·브금 추가</strong></p><ul><li>빨간 수광체 충격파 소리를 바꾸고, 해치·Door2 열림/닫힘, 압력판 밟음/뗌, 필터 반납, 낙하 블록 떨어짐/충돌, 이동 발판·진엔딩 엘리베이터 작동음을 넣었습니다. 브금은 Main_2 레이저 추격전, Main_3 감금 이후(일반 엔딩), 진엔딩 엘리베이터부터 엔딩 화면까지 나옵니다. 브금 연결은 <a href="#music-signal">3-8 브금 켜기·끄기</a>에 있습니다.</li></ul>
+<p><strong>2026-11-30 — 사라진 신호등·장치 복구</strong></p><ul><li>메인 레벨 2·3에서 신호를 받으면 켜지는 천장등, 움직이는 레이저, 신호 지연기 등이 빠져 있던 문제를 고쳤습니다. 팀원의 최신 레벨(메인 레벨 1 끼임 수정 포함)을 바탕으로 내 조명 작업과 음성 구역만 다시 얹었습니다. 이전 병합본은 <code>Saved/LevelMergeBackup-20261130/merged_v1</code>에 있습니다.</li></ul>
+<p><strong>2026-11-30 — 팀원 업데이트 병합</strong></p><ul><li>팀원이 보낸 레벨 수정(진행이 막힐 수 있던 부분, 안내 스크린 글 12개, 줍는 물건·벽·기둥 등)과 새 블루프린트·연구 일지 글을 받았습니다. 내가 바꾼 조명(전등 추가, 자연광 삭제, 노출 볼륨)과 음성 구역은 그대로 남아 있습니다. 게임 모드는 본 게임용 <code>BP_RealGameMode</code>를 유지했습니다. 병합 전 레벨은 <code>Saved/LevelMergeBackup-20261130/mine</code>에 있습니다.</li></ul>
+<p><strong>2026-11-30 — 자막 줄바꿈·첫 방 음성 수정</strong></p><ul><li>자막이 몇 글자마다 좁게 줄바꿈되던 문제를 고쳤습니다(<code>WBP_HUD</code>의 <code>Text_Subtitle</code>에서 Auto Wrap Text를 끄고 Wrap Text At 800만 사용). 이제 한 줄이 넓게 나오고 길면 2~3줄이 됩니다. 튜토리얼 첫 방 안내 음성의 끝이 끊기던 부분도 고쳤습니다. 레벨 제작에서 할 일은 없습니다.</li></ul>
+<p><strong>2026-11-30 — 자막을 문장 단위로 나눔</strong></p><ul><li>긴 안내 대사의 자막을 문장(카드) 단위로 나눠 음성에 맞춰 넘어가게 했습니다. 모든 자막 앞에 <code>안내자:</code>가 붙습니다. <code>DT_Voice</code>에 <code>대사ID__2</code> 같은 이어지는 행이 생겼고, 레벨의 음성 구역은 바꾸지 않았습니다. 나누는 방법은 <a href="#voice-table">3-8</a>에 있습니다.</li></ul>
+<p><strong>2026-11-30 — 안내 음성 29개 연결</strong></p><ul><li>연구소 안내 음성(<code>Content/Audio/Voice</code>, 대사 ID와 같은 이름) 29개를 <code>DT_Voice</code>의 Sound에 연결했습니다. 자막은 그대로이며 소리 길이만큼 표시됩니다. 레벨 제작에서 할 일은 없습니다. <code>M2_R1_POWER_01</code>(전력 큐브 2개)은 신호 연결이 아직 남아 있습니다. 게임 안 재생은 테스트 전입니다.</li></ul>
 <p><strong>2026-11-18 — 블록 놓을 때 손전등 상태 유지</strong></p><ul><li>BP_Respawn의 흐르는 줄무늬 판(Area)과 VisibleArea·TileSize 설정을 없앴습니다. 팀원이 넣었던 낙하 블록 전용 분기도 지웠습니다. 낙하 블록은 원래대로 능력 블록과 같은 방식(ResetToStart)으로 되돌아갑니다.</li><li>손전등을 꺼 둔 채 블록을 들었다 놓으면 꺼진 상태 그대로, 켜 둔 채였다면 다시 켜집니다(테스트 전). 레벨 제작에서 할 일은 없습니다.</li><li>능력 블록 효과음은 빨강·파랑만 남았습니다.</li></ul>
 <p><strong>2026-11-14 — 블록 놓을 때 필터 표시·설명 스크린 충돌</strong></p><ul><li>흰색(필터 없음) 상태에서 블록을 들었다 놓으면 예전 필터가 다시 보이던 문제를 고쳤습니다(테스트 전). 레벨 제작에서 할 일은 없습니다.</li><li>설명 스크린(<code>BP_InfoScreen</code>)을 능력 블록이 통과하면, 스크린 메시의 Collision Enabled를 <strong>Query and Physics</strong>로, PhysicsBody·Pawn을 Block으로 두세요.</li><li>앉았을 때 낮은 틈 속이 보이는 현상: 앉은 캡슐(Crouched Half Height)이 카메라보다 낮아서 생깁니다. 값 조정 중이며, 앉아서 지나가는 틈 높이는 값이 정해지면 적어 두겠습니다.</li></ul>
 <p><strong>2026-11-11 — 태그로 여러 BP에 한 번에 신호 연결</strong></p><ul><li><a href="#tag-signal-relay"><code>BP_TagSignalRelay</code></a> 추가. 트리거에 중계 BP 하나만 연결해 같은 태그의 여러 다락문을 열 수 있습니다.</li></ul>
@@ -676,6 +684,7 @@
 <tr><td><code>Duration</code></td><td>이 자막을 보여 줄 시간(초). <strong>0이면 음성 길이</strong>만큼 보여 줍니다. 음성도 없고 0이면 3초</td><td>0</td></tr>
 </tbody></table></div>
 <p class="note good">음성 길이에 맞춰 자막을 보여 주면 되는 보통 대사는 <code>Duration</code>을 0으로 두면 됩니다.</p>
+<p><strong>긴 대사를 여러 장으로 나누기(2026-11-30):</strong> 대사 ID 행 뒤에 <code>대사ID__2</code>, <code>대사ID__3</code>… 행을 만들면(밑줄 두 개 + 번호) 첫 행이 재생될 때 이어지는 카드가 자동으로 바로 뒤에 붙습니다. 구역의 <code>Lines</code>에는 첫 행 이름만 넣습니다. 첫 행에 음성과 첫 자막, <code>Duration</code>에는 첫 자막 시간을 넣고, 이어지는 행은 <code>Sound</code>를 비우고 자막과 시간만 넣습니다. 번호는 2부터 빠짐없이 이어져야 합니다.</p>
 </div></details>
 
 <details class="node" id="voice-long"><summary>2. 긴 음성 하나에 자막 여러 장</summary><div class="node-body">
@@ -709,6 +718,20 @@
 <li>소리 크기는 설정 창의 소리 크기 슬라이더를 따릅니다(따로 설정할 것 없음).</li>
 </ul>
 <p class="note bad"><code>Lines</code>에 표에 없는 행 이름이 있으면 그 줄은 건너뜁니다(에러 없음). 소리나 자막이 빠지면 오타를 확인하세요.</p>
+</div></details>
+
+<details class="node" id="music-signal"><summary>브금 켜기·끄기 — BP_MusicSignal (2026-11-30)</summary><div class="node-body">
+<p>브금은 정해진 장면에만 나옵니다(레이저 추격전, 일반 엔딩, 진엔딩). <code>BP_MusicSignal</code>을 레벨에 놓고 기존 트리거·버튼의 <code>Targets</code>/<code>SignalTargets</code>에 Channel 0으로 연결하면, 처음 신호를 받을 때 한 번만 동작합니다.</p>
+<div class="scroll"><table><thead><tr><th>칸 (Music 카테고리)</th><th>설명</th><th>기본값</th></tr></thead><tbody>
+<tr><td><code>Music</code></td><td>틀 곡 (<code>Content/Audio/BGM</code>). 이미 같은 곡이 나오고 있으면 다시 시작하지 않습니다</td><td>없음</td></tr>
+<tr><td><code>FadeIn</code></td><td>곡이 커지는 시간(초). 앞 곡은 1.5초 동안 줄어들며 꺼집니다</td><td>2</td></tr>
+<tr><td><code>StopOnly</code></td><td>켜면 곡을 틀지 않고 지금 곡을 끕니다</td><td>꺼짐</td></tr>
+<tr><td><code>FadeOut</code></td><td>StopOnly일 때 줄어드는 시간(초)</td><td>2</td></tr>
+<tr><td><code>RampActor</code> / <code>RampDistance</code> / <code>RampMinVolume</code></td><td>RampActor(예: 엘리베이터)를 넣으면 곡이 RampMinVolume 크기로 시작해, 그 액터가 RampDistance(cm)만큼 올라갈 때까지 점점 정상 크기로 커집니다. 비우면 보통처럼 재생</td><td>없음 / 2000 / 0.08</td></tr>
+<tr><td><code>PersistAcrossLevel</code></td><td>켜면 레벨이 바뀌어도 이어집니다(엔딩 화면까지 가는 곡). 레벨 재시작(레이저에 닿음)에서 끊겨야 하는 곡은 끕니다</td><td>꺼짐</td></tr>
+</tbody></table></div>
+<p class="note good">메인 메뉴로 돌아가면 브금은 1초 동안 줄어들며 자동으로 꺼집니다.</p>
+<p><strong>이동 발판 작동음:</strong> <code>BP_ReturnPlatform</code>의 디테일 <code>Move Sound</code>에 <code>MoveStartSound</code>(출발)·<code>MoveLoopSound</code>(움직이는 동안 반복)·<code>MoveStopSound</code>(멈춤)·<code>MoveSoundVolume</code>을 넣으면 됩니다. 비워 두면 조용합니다. 보통 발판은 <code>SFX_Platform_*</code>, 진엔딩 화물 엘리베이터는 <code>SFX_Elevator_*</code>를 씁니다.</p>
 </div></details>
 </div></details>
 

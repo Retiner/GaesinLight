@@ -1,5 +1,43 @@
 # GaesinLight 프로젝트 — AI 작업 컨텍스트
 
+## 2026-11-30 엔딩 연출: 배드 엔딩 해치 시점·진엔딩 브금 점점 크게
+- 사용자 요청 1: 배드 엔딩은 대사가 끝난 뒤 해치가 열려 떨어지게 → Main_3 GlassWall_Delay 2→25초(감금 대사 24.0초). 대사 대기열에 앞 대사가 남아 있으면 어긋날 수 있음(대사 종료 이벤트 연동은 안 함).
+- 사용자 요청 2: 진엔딩 엘리베이터가 출발하면 아주 작게 시작해 올라갈수록 정상 음량 → BP_MusicSignal RampActor/RampDistance/RampMinVolume(높이 비례 SetVolumeMultiplier), Music_Ending_True에 엘리베이터 지정. 엔딩 트리거 전(약 6초, 20m)에 100% 도달하도록 2000cm. PIE로 두 동작 확인, 사용자 청취 전. 커밋 없음.
+
+## 2026-11-30 해치 소리 줄임·체크포인트 소리 제거
+- 사용자 청취: 해치 열림/닫힘이 너무 큼(Main_3 배드 엔딩 바닥 해치도). 원인은 한 신호로 여러 개(Blue B2 36·A1 9·Main_3 10)가 동시에 열려 소리가 겹치고, 플레이어 3m 안이라 감쇠 없음. → SC_HatchLimit(동시 최대 2) + 해치 소리 음량 0.5. 체크포인트 저장음은 사용자 결정으로 제거(노드·변수·SFX_Checkpoint 에셋 삭제). 사용자 재청취 전.
+- 겹침 점검(사용자 질문 "다른 것도?"): Green 낙하 블록 4개 동시 낙하가 최대 위험 → 사용자 승인으로 SC_BlockLimit(동시 2, 떨어짐+충돌 합산), 음량은 유지. 나머지는 2~4겹이라 유지.
+
+## 2026-11-30 효과음·브금 추가
+- 사용자 결정 변경: 예전 "BGM 없음, 효과음만"(2026-11-10) → 브금은 세 장면에만(Main_2 레이저 추격전, Main_3 일반 엔딩, 진엔딩 엘리베이터~엔딩 화면). 필수 효과음 7종은 사용자 승인, 죽음·재시작음과 줍기음은 사용자가 "안 넣음".
+- 소리 제작: 로컬 ComfyUI(`C:/moss/ComfyUI_windows_portable`, 평소 꺼져 있음) — 효과음 `stable_audio_3_small_sfx`, 음악 `ace_step_1.5_turbo_aio`(Comfy-Org/ACE-Step-1.5, Apache-2.0, 사용자 승인으로 설치). 도구 `C:/lightgame_ai/Tools/GameAudio`(gen.py 생성, finalize.py 다듬기, build_picker.py 선택 페이지, chase_loop.py). 사용자가 선택 페이지로 후보 고름(추격곡은 "더 긴박하게, 귀 아프지 않게"로 재생성 후 5번, 5~70초 반복 구간 64초). 원본·후보 `out/`, 게임용 `final/`.
+- 언리얼: `/Game/Audio/SFX` 15개, `/Game/Audio/BGM` 3개(볼륨 0.6, 추격곡·반복음 looping). BP 수정·새 BP_MusicSignal·GI PlayMusic/StopMusic·메뉴 정지는 BP_STRUCTURE 변경 기록 참고. 형변환 노드는 커맨드렛에서 못 만들어 전체 에디터(-ExecutePythonScript)로 생성. 레벨 연결 중 트리거를 내부 이름으로 찾아 Main_3 입구 트리거에 잘못 붙였다가 라벨 기준으로 바로잡음(교훈: 레벨 액터는 라벨로 찾기). PIE(게임 음량 0)로 추격 재생/정지, 일반→진엔딩 전환, 엘리베이터 반복음, Ending_2 유지·메뉴 정지, 6개 레벨 실행 오류 0 확인. 실제 소리 크기·어울림은 사용자 청취 확인 전. 스크립트·백업 `Saved/SoundWork-20261130`. 커밋 없음.
+
+## 2026-11-30 레벨 재병합(사라진 신호등·장치 복구, Main_1 끼임 수정 반영)
+- 사용자 지적: Main_2·3 특정 전등 전부 사라짐 → 팀원 프로젝트 전체 `Downloads/GaesinLight.zip`(풀어 둔 곳 `C:/lightgame_ai/TeamProject-20261130`). BP·에셋은 로컬과 같고(로컬 음성 수정 5개만 다름), 레벨은 Level_Main_1만 새 버전(끼임 수정: BP_PressBlock 크기·위치·수직 고정·질량, 블록 위치, UseColor·OverrideStage1Grab 등).
+- 원인: 11/29 로컬 조명 작업이 팀원 새 BP(BP_Ceiling_Light_Signal, BP_MovingRestartLaser, BP_SignalDelay, BP_LightSensorBlock 등) 없이 레벨을 저장 → 그 클래스 액터(Main_2 147개, Main_3 42개)와 기존 BP의 새 변수 값(예: AvilityBlock UseColor)이 지워짐, 트리거·버튼 연결 17개도 빈 칸. 첫 병합의 T3D 비교도 새 BP 설치 전에 내보내 이를 못 봄(교훈: 비교용 내보내기는 상대 버전 BP를 모두 설치한 뒤에).
+- 처리: 팀원 최신 레벨 6개를 바탕으로 내 변경만 재적용(`rebuild_levels.py`, `mine_ops.json` = 11/28 원본 대비 내 레벨, 같은 옛 BP 조건이라 유효): 조명 산란·밝기·범위, 천장등·바닥등 추가와 그 자리 메시/바닥등 삭제, 자연광 삭제, PPV, 음성 신호/트리거 추가 + 기존 연결 유지하고 음성 연결만 덧붙임, 게임 모드 BP_RealGameMode. 옛 BP 흔적(SquareLight SignalLight 위치·길이·밝기, PressBlock 구속, SignalLaser 메시, ActorLabel 비움)은 적용 안 함. 검증: 팀원 액터 빠짐 0, 내 변경 미반영 0, 손대지 않은 액터 팀원본과 동일, PIE 6개 오류 없음(Main_2 신호장치 136·Main_3 39). 첫 병합본 백업 `Saved/LevelMergeBackup-20261130/merged_v1`. 아래 첫 병합 기록은 이것으로 대체됨. 커밋 없음.
+
+## 2026-11-30 팀원 업데이트(진행 막힘 수정·글 추가) 병합 (→ 위 재병합으로 대체)
+- 사용자 요청: 팀원 업데이트를 받되 내 레벨 조명 작업(전등 추가, 자연광 삭제, 볼륨·노출 PPV_Spectrum_Look_01) 유지. 레벨은 `Downloads/Levels (1).zip`(11/30), 블루프린트·데이터는 깃 `origin/codex/local-blueprints-levels-20261122`. 공통 원본은 11/28 공유본 `Downloads/Levels`(= Saved/LightingAudit/Backups) — git main 레벨은 너무 오래돼 기준으로 못 씀.
+- 블루프린트: 팀원 브랜치 파일을 작업 폴더에 가져옴(`git restore --source`, 스테이지·커밋 안 함). 겹친 4개 처리: BP_Charactor = 팀원 + SpotLight 산란 40, BP_PlayerController = 팀원 + 자막 카드 노드 재적용, BP_SignalLaser/BP_SignalRespawn = 팀원(로컬 변경은 Codex 참조 재저장뿐). 전체 BP 컴파일 오류 0.
+- 레벨 6개: 내 레벨 기준 + 팀원 변경만 스크립트 적용(T3D 3자 비교, 추가 38·삭제 1·값 변경 54). 팀원 레벨은 모두 BP_TestGameMode라 게임 모드는 내 BP_RealGameMode 유지(2026-11-30 사용자 확인 "본 게임용 유지"). 검증: 병합본 T3D에서 팀원 변경 누락 0·내 변경 손실 0, PIE 6개 레벨 오류 없음·안내 스크린 12개 NoteID 확인. Level_Ending_1·2는 액터 차이 없어 로컬 그대로.
+- 백업·스크립트·결과 `Saved/LevelMergeBackup-20261130`(mine = 병합 전 내 레벨, mine_files = 덮어쓴 BP, theirs_zip, base28). 커밋 없음.
+
+## 2026-11-30 자막 좁은 줄바꿈·TR_A1 음성 끊김 수정
+- 사용자 테스트: 자막이 한 줄에 몇 글자씩 세로로 좁게 줄바꿈 + 초반 대사가 "입니ㄷ"에서 끊기고 다음 대사로 넘어감.
+- 줄바꿈 원인: WBP_HUD Text_Subtitle이 Canvas Size To Content + Auto Wrap Text 켜짐 → 이전 크기로 줄바꿈 폭이 정해짐. Auto Wrap Text 끄고 Wrap Text At 800(사용자 값)만 사용. PIE에서 폭 약 760~780px, 1~3줄 확인.
+- 끊김 원인: 음성 자체(코드 아님, Spawn Sound 2D는 앞 소리를 끊지 않음). TR_A1_ENTER_01 6번(…옮길 수 있습니다)·7번(…큐브 입니다) 선택 테이크 끝에 잘린 0.1초 소리 조각이 붙어 있었음. 각각 t3·t1로 교체해 다시 붙임(새 생성 없음, `trial/rebuild_line.py`), WAV 34.66→33.59초, 카드 __6·__7 시간 갱신. 29개 전체 고립 잡음 검사 이상 없음. 스크립트·백업·결과 `Saved/VoiceCutCheck-20261130`. 사용자 재확인·커밋 없음.
+
+## 2026-11-30 자막 문장 카드·안내자 표시
+- 사용자 테스트: 긴 대사 자막이 한 덩어리로 떠서 뭉쳐 보임 → 문장 단위 카드로 분할(사용자 승인), 말 속도 조절은 안 함(사용자 결정), 모든 자막 앞 '안내자: '(사용자 요청, 데이터에 직접 붙임).
+- DT_Voice 31→72행. 여러 장 대사는 첫 행(Sound 유지, Duration = 첫 카드 시간) + `<ID>__2..` 행(Sound None, 카드 시간). 카드 시간은 생성 때 문장 테이크 길이로 재계산(합계 = WAV 길이, 오차 <0.05초). 레벨·트리거 Lines 변경 없음.
+- BP_PlayerController PlayNextVoice: 행을 찾으면 `<기본 ID>__<번호+1>` 행이 있으면 VoiceQueue 맨 앞에 Insert. Split 실패 시 RightS가 이전 값으로 남는 BP 특성 때문에 SelectInt로 번호 보정(첫 PIE에서 M3 2번 카드가 건너뛰어져 발견). 소리 없는 자막 행 기본 3초 값 채움. 스크립트로 적용(사용자가 방식 지정 안 함). 원본 PIE 실행(저장 없음)으로 TR_START·FILTER_RETURN·M3·TR_B1 순서·시간 확인. 스크립트·백업·결과 `Saved/VoiceSubtitleCards-20261130`. 사용자 플레이 확인·커밋 없음.
+
+## 2026-11-30 안내 음성 29개 연결
+- 음성: Qwen3-TTS 1.7B Base로 `C:/lightgame_ai/Tools/QwenTTS/output/researcher_r3/A_flat_lead_t4.wav`(기준 문장 = 같은 폴더 _settings.json line)를 복제. 긴 대사를 한 번에 만들면 중간에 목소리가 바뀌어(사용자 지적) 문장마다 4테이크 생성 → 음 높이·억양·속도가 기준과 가장 가까운 것 선택 → 무음 자르고 음량 맞춰 0.45초 쉼으로 이어 붙임. 도구 `C:/lightgame_ai/Tools/QwenTTS/trial/clone_sentences.py`, 결과 `output/spectrum_voice_A_t4_20261129`. 사용자가 목소리 승인, 29개 개별 청취 결과는 미보고.
+- 언리얼: 에디터 꺼진 상태에서 UnrealEditor-Cmd -run=pythonscript로 `/Game/Audio/Voice/<대사 ID>` SoundWave 29개 가져오고 DT_Voice Sound만 연결(Subtitle·Duration -1 유지 → 소리 길이만큼 자막). 새 프로세스 재로딩 검증 29/29. 자막 문장별 분할은 사용자 결정으로 안 함(대사 하나 = 자막 한 장). 스크립트·백업 `Saved/VoiceImport-20261130`. M2_R1_POWER_01은 전력 큐브 신호 연결 대기. 게임 안 재생 테스트·커밋 없음.
+
 ## 2026-11-18 들기/놓기 손전등 상태·팀원 PR #24
 - 팀원 PR #24(c41f026) 받음: 새 BP_SignalLaser/SignalRespawn/TagSignalRelay/EnergyBarrier/Floodlight 계열, Level_Main_1~3, Content/Assets 아트 13개가 깃에 포함됨(glass·SM_Stairs_Light 로컬본 백업 Saved/CodexBackups/PullMain-20261118). BP_Charactor 노드 위치만 사용자 배치로 정리(연결 불변).
 - BP_Charactor: WasLightOn으로 들기 전 손전등 상태 저장·놓을 때 복원, 켜질 때만 FlashLight 소리. GrabBlock은 Set WasLightOn이 TurnOff 뒤에 있어 앞으로 옮기도록 안내(미확인). 블록 걸림 자동 놓기 변수 StuckTime/MaxHoldGap/StuckDelay 추가, Tick 구현 미확인. AvilityStart 효과음은 Red·Blue만 남음.

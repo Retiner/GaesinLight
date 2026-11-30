@@ -1012,3 +1012,108 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 | 2026-11-18 | 팀원 PR #24 받은 뒤 BP_Charactor 노드 위치만 스크립트로 정리: 기존 노드 438개는 b555132 때 사용자 위치로 복원, 팀원 추가 노드는 연결 노드 옆으로 배치. 연결 변경 없음(506개 비교), 백업 Saved/CodexBackups/CharLayout-20261118 |
 | 2026-11-18 | BP_AvilityBlock AvilityStart: 초록·보라·노랑·하늘 소리 제거(사용자). Red·Blue 앞 Play Sound at Location 2개 남음(둘 다 Blue 소리, 위치 Get Actor Location) → Red1·StaticMesh 위치·SA_SFX 안내, Switch(Move) PatrolOnce 핀 비어 있음 안내. 미확인 |
 | 2026-11-18 | BP_Respawn(사용자): Area 줄무늬 메시와 Construction Script(Set Visibility(VisibleArea), DMI Tiling) 삭제. 팀원 PR #24의 Cast To BP_FallingHazardBlock → Branch(ResetBlock) → RestartFromStart 분기 삭제(BP_AvilityBlock 캐스트가 먼저 성공하므로 도달 불가였음). 현재 흐름 = Overlap → Cast BP_AvilityBlock → ResetBlock → ResetToStart / 실패 → Player AND ResetPlayer → RespawnAt(RespawnWorldLocation) |
+| 2026-11-30 | DT_Voice: 음성 29개(/Game/Audio/Voice/<대사 ID>, Qwen3-TTS A_flat_lead_t4 복제, 24kHz, 문장 단위 생성 후 이어 붙임)를 각 행 Sound에 연결. Subtitle·Duration(-1) 유지 → PlayNextVoice가 Sound 있음 분기에서 소리 길이를 자막 시간으로 사용. Test1/Test2 행 그대로. 그래프 변경 없음. 게임 안 재생 테스트 전 |
+| 2026-11-30 | 자막 카드: BP_PlayerController PlayNextVoice의 Get Data Table Row(DT_Voice) Row Found 뒤에 다음 카드 끼우기 추가 — Next = (Split(CurrentLine,"__") 성공 ? LeftS : CurrentLine) + "__" + (Max(SelectInt(성공 ? ToInt(RightS) : 1),1)+1) → Does Data Table Row Exist(DT_Voice, Next) → Branch T: Insert(VoiceQueue, Next, 0) → 기존 Is Valid(Sound) 분기 / F: 기존 분기. SelectInt는 Split 실패 시 이전 실행의 RightS가 남는 문제(M3 2번 카드 건너뜀) 때문에 추가. 소리 없는 자막 행 기본 시간 SelectFloat B 0→3. DT_Voice 31→72행: 여러 장 대사는 첫 행 Duration = 첫 카드 시간, <ID>__N 행 = Sound None·자막·시간. 모든 자막 앞 '안내자: '. 카드 시간 합 = 음성 길이(문장 길이+0.45초 쉼, 쉼은 앞 카드에 포함, 12자 미만·1.6초 미만 문장은 이웃과 합침). PIE: TR_START 2장, M3 3장, TR_B1 4장, 단일 카드 FILTER_RETURN 순서·시간 확인 |
+| 2026-11-30 | 자막·음성 수정(사용자 테스트): WBP_HUD Text_Subtitle Auto Wrap Text 끔(Size To Content와 함께 켜져 있으면 이전 폭으로 좁게 줄바꿈), Wrap Text At 800 유지. TR_A1_ENTER_01 음성 교체(6·7번 문장 끝 잘린 소리 조각 제거, 33.59초) + DT_Voice TR_A1_ENTER_01__6 6.461→6.034, __7 5.05→4.413. 그래프 변경 없음. PIE: 자막 폭 약 770px 1~3줄, TR_A1 8장 시간 확인 |
+| 2026-11-30 | 팀원 업데이트 병합: origin/codex/local-blueprints-levels-20261122 블루프린트·데이터(DT_Dex 연구 일지 글, 새 BP 14개 등)를 작업 폴더에 가져옴(커밋 안 함). 겹친 BP 4개는 팀원 버전 + 로컬 수정 재적용: BP_Charactor SpotLight 볼류메트릭 산란 40, BP_PlayerController 자막 카드 노드(Split·SelectInt·DoesDataTableRowExist·Insert)·소리 없는 행 기본 3초, BP_SignalLaser/BP_SignalRespawn은 팀원 버전(로컬은 참조 재저장뿐). 전체 BP 컴파일 오류 0. 레벨 6개는 내 레벨(조명·PPV_Spectrum_Look_01·자연광 삭제·음성 트리거/신호) 기준으로 팀원 변경만 적용(11/28 공유본 대비 3자 비교): BP_InfoScreen 12개(NoteID), Level_Main_1 BP_Pickup 3·Filter_gate 등 메시 12·블록 1, Level_Main_2 메시 10 추가·SM_Housing194 삭제·위치 2, Green 벽 메시 5 교체, Level_Main_3 기둥 3 물리·이동, 폴더, SM_Wall_Window4 MovePoint, BP_Button4 SignalTargets, BP_SquareLight7·8 SignalLight 40·StartOn. 게임 모드는 내 BP_RealGameMode 유지(팀원 레벨은 BP_TestGameMode). PIE 6개 레벨 오류 없음 |
+| 2026-11-30 | 레벨 재병합: 첫 병합에서 Main_2·3 신호 천장등(BP_Ceiling_Light_Signal 84·38)·이동 레이저 40·신호 지연기 등 새 BP 액터와 기존 BP의 새 변수 값이 빠진 문제(11/29 로컬 레벨이 새 BP 없이 저장된 탓) → 팀원 최신 레벨 6개(Main_1 끼임 수정 포함) 바탕 + 내 변경(조명 값·전등 추가·자연광 삭제·PPV·음성 신호와 연결·BP_RealGameMode)만 재적용. 트리거·버튼 17개 연결 복구됨. 그래프 변경 없음. 검증 팀원 액터 누락 0·내 변경 누락 0, PIE 6개 오류 없음 |
+| 2026-11-30 | 효과음·브금: BP_AvilityBlock AvilityStart 빨강 PlaySoundAtLocation Red1→SFX_RedShockwave(+SA_SFX). PlaySoundAtLocation(+SA_SFX) 삽입 — BP_Door2 OpenDoor/CloseDoor·BP_Hatch ExecuteHatchOpen/Close(SFX_Hatch_Open/Close), BP_PressurePlate SendActivate/SendDeactivate 시작(SFX_Plate_Press/Release), BP_FilterReturn Set Returned 뒤(SFX_FilterReturn), BP_FallingHazardBlock ReleaseFall SetSimulatePhysics 뒤(SFX_Block_Fall)+ImpactSoundPending=true, ReceiveHit 시작 Branch(ImpactSoundPending)→false→SFX_Block_Impact(HitLocation). BP_Checkpoint SetCheckpoint 뒤 Branch(NOT CheckpointSoundPlayed)→true→PlaySound2D(SFX_Checkpoint). BP_ReturnPlatform 변수 Move Sound[I] MoveStartSound/MoveLoopSound/MoveStopSound/MoveSoundVolume + 내부 MoveSoundMoving/WasMoving/LastLocation/MoveLoopComp: ReceiveTick 끝에서 이동량>0.05로 움직임 감지 → 시작 시 출발음+SpawnSoundAttached(반복음, Root) / 멈춤 시 정지음+FadeOut(0.3), BeginPlay(InitializePressRespawn 뒤) LastLocation 기록. BP_GameInstance MusicComp·CurrentMusic + PlayMusic(Music,FadeIn,Persist: 없음 무시/같은 곡 무시/이전 곡 FadeOut 1.5/CreateSound2D(레벨 이동 유지)/FadeIn)·StopMusic(FadeOut). 새 BP_MusicSignal(BP_VoiceSignal 복제, OnChannelActive 한 번만 → GI PlayMusic/StopMusic). BP_MenuGameMode BeginPlay → StopMusic(1). 레벨: Main_2 BP_Trigger12(라벨) Music_Chase_Start·BP_Trigger13 Music_Chase_Stop, Main_3 BP_Trigger5 Music_Ending_Normal(유지)·엘리베이터 BP_Button5/6 Music_Ending_True(유지), 발판 작동음 Tutorial 1·Blue 4·Main_1 1·Main_3 화물문/바닥(SFX_Platform_*)·엘리베이터(SFX_Elevator_*). PIE: 추격 재생/정지, 일반·진엔딩 전환, 엘리베이터 반복음, 진엔딩곡 Ending_2까지 유지·메뉴에서 정지, 6개 레벨 실행 오류 0 |
+| 2026-11-30 | 효과음 조정(사용자 청취): 해치 소리가 너무 큼(Blue B2 36개·A1 9개, Main_3 감금 바닥 10개가 한 신호로 동시에 열려 겹침 + 플레이어 근처 3m 안 최대 음량) → 새 SoundConcurrency `/Game/Audio/SFX/SC_HatchLimit`(동시 최대 2, StopFarthestThenOldest, 재시작 0.1초)를 SFX_Hatch_Open/Close concurrency_set에 지정 + 음량 0.5. 체크포인트 저장음 제거(사용자 결정): BP_Checkpoint의 Branch·NOT·Get/Set CheckpointSoundPlayed·PlaySound2D 노드와 변수 삭제, SFX_Checkpoint 에셋 삭제(참조 없음 확인). 컴파일 오류 0, PIE 6개 레벨 오류 없음 |
+| 2026-11-30 | 겹침 점검(사용자 질문): 한 신호로 소리 나는 장치 동시 개수 집계 — Green 낙하 블록 12개가 공통 시간표 4개씩(StartDelay 0/3/6, 9초 주기) 동시 낙하가 최대 위험. 새 SoundConcurrency `/Game/Audio/SFX/SC_BlockLimit`(동시 최대 2, StopFarthestThenOldest, 재시작 0.1초)를 SFX_Block_Fall/Impact에 지정(두 소리 합산 2개). 음량 1.0 유지. Main_2 낙하 블록은 0.75초 간격으로 어긋나 겹침 적음, 그 밖은 2~4겹(일반 문·발판 반복음) 유지. Green PIE 20초 실행 오류 없음(낙하 시작 신호 전이라 겹침 장면 자체는 미재현) |
+| 2026-11-30 | 배드 엔딩·진엔딩 연출(사용자 요청): Main_3 GlassWall_Delay(감금 트리거→Hatch_Tag→Floor_Hatch 해치 10개) DelayTime 2→25초 — 감금 대사(3장, 24.0초)가 끝난 뒤 해치가 열림(대사가 다른 대사 뒤에 줄 서면 어긋날 수 있음). BP_MusicSignal 높이 연동 추가: [I] RampActor·RampDistance(2000)·RampMinVolume(0.08), 내부 RampStartZ·Ramping. OnChannelActive PlayMusic 뒤 RampActor 유효하면 시작 높이 기록·Ramping=true. Tick: Ramping AND IsValid(RampActor) → Cast GI → MusicComp 유효 → SetVolumeMultiplier(Lerp(Min,1,Clamp((Z−StartZ)/Max(Distance,1),0,1))) → 1 도달 시 Ramping=false. Music_Ending_True.RampActor=BP_ReturnPlatform31. PIE: 음량 0.08→1.0(약 6초, 20m), Ending_2에서 1.0 유지 / 해치 25초에 열림·대사 종료 뒤, Ending_1 이동 |
+
+### BP_LightSensorBlock - Disable Grab After Activation (2026-11-24)
+- Instance-editable `DisableGrabAfterActivation` in the `Sensor` category; default `false`.
+- On first sensor charge completion, `SendActivate` sets inherited `CanGrab` and `CanGrab2` to false before dispatching target signals, even with no targets.
+- Signal deactivation does not restore grab. With the option disabled, existing grab configuration is preserved.
+- Saved BP compile: zero errors/warnings. Editor transient actor checks: 12 passed (on/off, pre/post activation, deactivation, repeat activation, existing CanGrab=false).
+- Backup and verification: `Saved/CodexBackups/BP_LightSensorBlock-before-grab-lock.uasset`, `sensor-grab-lock-build.json`, `sensor-grab-lock-test.json`.
+
+### BP_SquareLight - Signal Blink (2026-11-24)
+- Instance-editable `Signal Blink`: `EnableSignalBlink` (false), `BlinkSignalChannel` (2), `BlinkColor` (red), `BlinkOnTime` (1 s), `BlinkOffTime` (1 s).
+- A maintained start channel honors inherited ChannelRequired counts. Start on a full ON phase; duplicate signals preserve elapsed time. Signal release stops blinking and restores normal channel 0 red / off behavior.
+- Channel 1 has absolute priority: stop blinking and display steady green. If green is released while the start signal remains, restart a full ON phase. Choosing start channel 1 cannot override green.
+- Actor Tick runs only during blinking. Each duration is clamped to 0.01 s; modulo cycle time handles large frame deltas. Tube element 1 uses a private dynamic material while ON and glass_noise while OFF; shared material assets remain unchanged.
+- Compile: zero errors/warnings. 25 transient editor actor checks passed through actual Activate/Deactivate/ReceiveTick calls, covering color, timing, green interruption, restart, threshold counts, invalid times and legacy behavior. Interactive PIE not run.
+- Backup: `Saved/CodexBackups/BP_SquareLight-before-signal-blink.uasset`; verification: `square-signal-blink-build.json`, `square-signal-blink-test.json`.
+
+### BP_SignalDelay - delayed signal relay (2026-11-24)
+- New `/Game/BluePrint/BP_SignalDelay`, parent BP_Activate / BPI_Activatable.
+- Instance `Signal Delay`: DelayTime (1 second), InputChannel (0), SignalTargets (S_SignalTarget array: target + output channel), UseIncomingChannel (false; when true, forward InputChannel instead of each row channel).
+- Connect sender Targets/SignalTargets to this relay with Channel=InputChannel; connect relay SignalTargets to the final receivers. Supports multiple output targets and inherited ChannelRequired input thresholds.
+- Queue both activation and deactivation transitions. Fixed nonnegative delay preserves pulse order and duration; rapid transitions do not overwrite pending deliveries. Zero/negative delay sends immediately. FIFO also preserves order if DelayTime changes while deliveries are pending.
+- Target and output channel are captured at enqueue time. Invalid, unsupported, destroyed targets and direct self-targets are ignored. Tick only while queue nonempty; signals queued before BeginPlay remain enabled.
+- Compile: zero errors/warnings. 29 transient editor actor checks passed with Activate/Deactivate/ReceiveTick, including delays, pulses, threshold counts, relay chaining, channel remapping/pass-through, invalid receivers, and BP_SquareLight blink start/stop integration. Interactive PIE not run.
+- Build and verification: `Saved/CodexBackups/build_signal_delay.py`, `signal-delay-build.json`, `test_signal_delay.py`, `signal-delay-test.json`.
+
+### BP_SignalLaser / BP_MovingRestartLaser - editable Box extent (2026-11-24)
+- Added instance `Laser Collision > AutoSizeLaserBox` (default true to preserve existing level layouts). ConfigureLaserGeometry writes SetBoxExtent only when this option is true.
+- To edit manually: select actor self, disable Auto Size Laser Box, then select Box and edit Shape > Box Extent X/Y/Z. Construction and runtime geometry refresh preserve the manual extent. Re-enable the option to derive collision from LaserLength / LaserHalfWidth / LaserHalfHeight again.
+- LaserLength continues to control visible beam endpoints independently of manual collision extent. Parent BP_SignalLaser change is inherited by BP_MovingRestartLaser; no map configuration is migrated or saved automatically.
+- Compile: zero errors/warnings for parent and moving child. 18 transient editor actor checks passed for automatic defaults, enlargement, reduction, construction refresh, beam length, movement and restoring automatic mode. Interactive PIE not run.
+- Backup: `Saved/CodexBackups/BP_SignalLaser-before-editable-box.uasset`; results: `laser-box-edit-build.json`, `laser-box-edit-test.json`.
+
+### BP_Ceiling_Light_High_Signal - signal ceiling lamp (2026-11-24)
+- New child of BP_Ceiling_Light_High with BPI_Activatable. Parent asset is unchanged.
+- Initially uses SM_Floor_Plain and hides the inherited DownLight, including editor construction preview and BeginPlay.
+- `Ceiling Signal > OnSignalChannel` is instance editable, default 0. Matching Activate permanently latches ON for the current actor lifetime: mesh becomes SM_Floor_Plain_Light and DownLight becomes visible. Other channels and Deactivate do not turn it off; short/ReOn pulses work.
+- Child native mesh component is Movable to permit runtime mesh changes. Parent component mobility and inherited DownLight intensity, cone angles, range and transform remain unchanged. No per-frame work is required.
+- Wire BP_Trigger/Button/SignalDelay Target to this actor with Channel=OnSignalChannel. Startup initialization preserves signals received before BeginPlay.
+- Compile: zero errors/warnings. 24 transient editor actor checks passed for inheritance, interface, initial mesh/light, matching/custom signals, pulse retention, parent settings and real interface delivery from BP_SignalDelay. Interactive PIE not run.
+- Verification: `Saved/CodexBackups/signal-ceiling-build.json`, `signal-ceiling-test.json`.
+
+### BP_Ceiling_Light_Signal - rename / floor-lamp brightness (2026-11-25)
+- Renamed BP_Ceiling_Light_High_Signal to BP_Ceiling_Light_Signal. Keep the redirector at the old path so existing saved maps and BP references resolve safely. Parent remains BP_Ceiling_Light_High.
+- Added editable Ceiling Signal > SignalLightIntensity, default 80 lm, matching BP_Floor_Plain_Light's PanelLight intensity and units (was 600 lm). ApplyCeilingSignalState sets DownLight intensity in construction and on activation; existing mesh swap and latched signal behavior stay intact.
+- Current loaded level: 84 placed lamps keep transforms, OnSignalChannel and actor tags, and all now apply 80 lm. Parent and reference floor BP assets are unchanged. Maps were not auto-saved.
+- Renamed BP compiles with zero errors/warnings; six targeted checks passed for initial state, signal mesh swap, 80 lm, pulse retention and old path class resolution.
+- Results: Saved/CodexBackups/ceiling-brightness-rename-result.json and renamed-ceiling-light-verify.json. Backup: BP_Ceiling_Light_High_Signal-before-brightness-rename.uasset.
+
+### BP_SignalLaser family - BP_Laser10 mesh appearance (2026-11-25)
+- Backed up 7 source files with SHA-256 verification before editing: Saved/CodexBackups/SignalLaserMesh-20261125-152411/manifest.json. Copies include BP_SignalLaser, BP_MovingRestartLaser, BP_Laser10, SM_Laser, M_Laser, NS_SignalLaser and this structure document.
+- BP_SignalLaser now has collision-free LaserBeamMesh / ReverseLaserBeamMesh components using BP_Laser10's /Game/Code/Input/SM_Laser and M_Laser. BP_MovingRestartLaser inherits both. The source BP/assets and original Niagara effect are unchanged.
+- Laser Appearance > UseLaserMesh defaults true. Disable it to restore the original Niagara appearance. LaserMeshRadius defaults 1 cm (2 cm diameter, same as BP_Laser10's constructed beam); it controls visible thickness independently of the existing hazard Box.
+- Mesh segments follow existing LaserForwardEnd/LaserReverseEnd trace results, including single-ended shadowing and two-ended clipping. Transform from centered native-Z mesh (200 cm length / 100 cm diameter) to each world segment; update on movement, rotation, scale, power changes and blocker motion. Hide zero-length beams. Niagara components pause and hide in mesh mode.
+- Existing signals, delays, respawn/restart routing, movement and manual Box editing are preserved. No new visual collision is added.
+- Compile: zero errors/warnings for both BPs. 36 transient editor actor checks passed for exact mesh/material, start OFF, signals ON/OFF, geometry, transformed/moving actors, legacy fallback, one/two-sided blockers and custom collision Box. Interactive PIE/restart not rerun for this visual-only change.
+- Current 40 placed lasers retain transforms (tolerance 1e-6), extents and power/occlusion/geometry settings. Original mesh/material/Niagara asset hashes match backup. Maps were not auto-saved.
+- Results: Saved/CodexBackups/signal-laser-mesh-build.json and signal-laser-mesh-test.json; placement snapshots are inside the backup directory.
+
+### BP_AvilityBlock - stage 1 Grab override (2026-11-25)
+- Details > Size Stages > Grab: Override Stage 1 Grab (default false), Can Grab At Size Stage 1 (default true).
+- With override enabled at SizeStage=1, the latter option allows or denies Grab independently of CanGrab/CanGrab2. Physics movement mode is still required. Grab is denied while SizeMotion is active.
+- Stage 2/3 and disabled override retain the original CanInteract result. This query does not alter CanGrab or CanGrab2.
+- Parent BP_AvilityBlock saved; BP_LightBlock is a redirector to that parent. Descendants inherit the settings.
+- Backup: Saved/CodexBackups/Stage1Grab-20261125-154356. Compile checks passed for 13 asset paths (including redirector). 125 editor actor checks passed, including production shrink/return transitions and descendant permissions. No full player PIE Grab test was run.
+
+### BP_Ceiling_Light_Signal - runtime mobility fix (2026-11-25)
+- Level_Main_3 had 15 signal lamps with per-instance Static mobility, preventing SetStaticMesh during PIE.
+- ApplyCeilingSignalState now calls SetMobility(Movable) before either mesh swap, covering construction, BeginPlay and activation. Saved the Blueprint only; no map save required.
+- Backup: Saved/CodexBackups/CeilingMobility-20261125-201636.
+- Actual Level_Main_3 PIE verification passed 61 checks across all 15 reported actors: Movable, initial plain mesh/unlit, ignored wrong channel, accepted channel switches to light mesh and enables light. No SetStaticMesh/Mobility warnings in the verification run. The Python test emitted an unrelated deprecated API warning.
+
+### BP_SignalDeactivateRelay (2026-11-25)
+- New asset: /Game/BluePrint/BP_SignalDeactivateRelay, parent BP_Activate.
+- Details > Signal Deactivate: InputChannel (default 0), SignalTargets (Target + Channel per row).
+- Connect BP_Trigger.Targets to this relay on InputChannel, then configure relay.SignalTargets with receivers and channels to release.
+- Each accepted Activate sends one Deactivate per target row. Repeated activation is supported without requiring upstream release. Incoming Deactivate is ignored; no automatic reactivation, persistent connection blocking, or forced count reset.
+- Null, self, unsupported and destroyed targets are ignored. Guard prevents synchronous reentrant dispatch. Existing BPs and map wiring are unchanged.
+- Receivers determine release behavior: multiple signal contributions may require multiple releases; latched receivers such as BP_Ceiling_Light_Signal remain lit by design.
+- Compile errors/warnings: 0. Passed 16 editor actor checks, including multiple recipients, channel mapping, repeated pulses and stopping BP_SquareLight blink. No player overlap PIE test was run.
+
+### BP_SignalPulseRelay (2026-11-25)
+- New BP_Activate child: /Game/BluePrint/BP_SignalPulseRelay.
+- Details > Signal Pulse: InputChannel=0, OnDuration=1 second, OffDuration=1 second, SignalTargets (receiver + output channel).
+- Matching active input starts immediately with Activate. After OnDuration send Deactivate; after OffDuration repeat. Each duration clamps to 0.01 seconds. Uses game-time one-shot timers; no Tick loop.
+- Input release below ChannelRequired stops both timers and releases only the current ON contribution. Duplicate input does not restart the phase or duplicate output. Multiple incoming contributions must all release before stopping at the default threshold.
+- Each ON phase snapshots recipients so the corresponding OFF reaches the same actor/channel even if editable target rows change. Invalid/null/self/unsupported receivers are ignored.
+- Compatible with BP_TagSignalRelay and BP_SignalDeactivateRelay. A one-shot BP_Trigger starts ongoing repetition; use DeactivateRelay on the pulse relay InputChannel to stop it later. Receiver behavior still determines whether Deactivate visibly turns it off.
+- Compiled without errors/warnings. Actual PIE tests passed: immediate ON, timed ON/OFF cycles, direct and tagged recipients in sync, no output count accumulation, duplicate inputs, stop during either phase, canceled timers and restart. Log/test: Saved/CodexBackups/signal-pulse-relay-pie-test.json. Existing map edits were not saved.
+
+### BP_Ceiling_Light_Signal - native mesh/light blinking (2026-11-25)
+- Details > Ceiling Blink: EnableSignalBlink (default false), BlinkOnTime=1 second, BlinkOffTime=1 second. Durations clamp to 0.01 seconds.
+- Matching Activate(OnSignalChannel) starts immediately with the lit mesh and light ON, then native timers alternate SM_Floor_Plain_Light/light ON and SM_Floor_Plain/light OFF. PulseRelay is not needed. Duplicate Activate does not restart phase.
+- Matching Deactivate stops an active blink, clears both timers and restores the plain mesh/light OFF. A later Activate restarts. Wrong channels are ignored.
+- Disabled mode preserves the original latch behavior: one activation stays lit and Deactivate is ignored. Existing placed lamps are unchanged unless the option is enabled.
+- Original mobility safeguard remains before mesh swaps. Backup: Saved/CodexBackups/CeilingSignalBlink-20261125-211622.
+- Compile errors/warnings: 0. Actual PIE checks passed for timed mesh/light synchronization, custom channel, stop during ON/OFF, restart, canceled timers, brightness 80 and legacy mode. Test: Saved/CodexBackups/ceiling-signal-blink-pie-test.json. No maps saved.
