@@ -24,7 +24,7 @@ BP를 고치기 전에 이 문서에서 대상 BP의 구성요소·변수·함�
 - 원본 `/Game/Assets/Niagara/NS_RedLaser`를 수정하지 않고 `/Game/Effect/Laser/NS_SignalLaser`로 복사했다. 빔의 외형·재질·수명 설정은 복사본에 유지하고, Beam End를 Position 사용자 파라미터 **User.Beam End**에 연결, Absolute Beam End=true, Particle Update에 Update Beam을 추가했다.
 - ConfigureLaserGeometry는 BoxExtent=(길이/2, 반폭, 반높이), LaserEffect 상대 위치=(-길이/2,0,0), 끝 표시=(길이/2,0,0)로 설정한다. User.Beam End에는 끝 표시의 월드 위치를 SetVariablePosition으로 전달한다. Actor/Box 루트의 위치·회전·스케일은 덮어쓰지 않는다.
 - 레이저 UpdateZoneVisual: 전체 on이면 Visibility=true, 일시정지 해제 후 최초/재활성화 때 Activate(reset=true). 개별 차단 변경은 재생을 재시작하지 않는다. 전체 off는 Visibility=false → Deactivate → SetPaused(true), BP Tick도 끈다. on 중 Tick은 끝점 월드 좌표만 갱신해 이동·회전·스케일을 따른다. 판정 차단만으로는 빔을 숨기지 않는다.
-- 검증 자료·원본 파일 해시: `Saved/CodexBackups/LaserHazard-20261109`. 실제 동작 검증은 원본 에디터와 분리된 IsolatedProject에서 수행한다. Assets는 기존 별도 공유 규칙을 유지한다.
+- 검증 자료·원본 파일 해시: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/LaserHazard-20261109`. 실제 동작 검증은 원본 에디터와 분리된 IsolatedProject에서 수행한다. Assets는 기존 별도 공유 규칙을 유지한다.
 - 최종 저장본 검증: BP_RealGameMode 실제 PIE 43개 통과(기존 BPI 수신, 임계값·조기 입력, 독립 차단, 실제 블록·플레이어 접촉/재활성화, ReOn 버튼·큐브 압력판·플레이어 트리거, 이동·회전 뒤 실제 렌더링 빔/박스 정렬, 12초 지속). 새 BP 컴파일 오류·경고 0, 최종 PIE 스크립트 런타임 오류·경고 0. 원본 Content/Config 220개 해시 일치, 열린 Blue 액터 3,096개 Transform·선택·미저장 맵 상태 보존 후 새 BP만 리로드했다.
 
 ```
@@ -117,7 +117,7 @@ BP를 고치기 전에 이 문서에서 대상 BP의 구성요소·변수·함�
 - `Content/UI/WBP_HUD`(작업 32, 2026-11-04 로컬 적용·PIE 검증): Canvas Panel → `Crosshair`(Image 6×6, 정중앙 Anchors·Alignment 0.5, Rounded Box 반지름 3, 흰색 0.8) / `InteractText`(Text, 정중앙 + Y 40, Text 바인딩 `Get_InteractText_Text` = Cast BP_Charactor(Get Owning Player Pawn) → IsValid(HeldBlock) "F: 놓기" → IsValid(FocusTarget) → GetInteractText(FocusTarget) → Text Is Empty면 빈 글자 / 아니면 Format "F: {Action}". 실제 반영 커밋의 메시지 Target은 FocusTarget에 연결되어 있음) / `ColorSlots`(Horizontal Box, 오른쪽 아래 −40, −40) 안에 `WBP_ColorSlot` 4개(1 흰색 UseFlashlight, 2 Red, 3 Green, 4 Blue).
 - `Content/UI/WBP_ColorSlot`: Vertical Box → Overlay(`OuterCircle` 44 반지름 22 / `InnerCircle` 26 반지름 13) + `KeyText`. 변수 `SlotColor`·`KeyLabel`·`UseFlashlight`·`FilterColor`[I]. Event Pre Construct → InnerCircle 색 = SlotColor, OuterCircle 색 = SlotColor(A 0.3), KeyText = KeyLabel. InnerCircle Visibility 바인딩 = Cast BP_Charactor → Select(UseFlashlight ? CanUseFlashlight : CanUseColor(FilterColor)) → Visible/Hidden (사용자 결정: 바깥 원 항상, 안쪽 원은 가진 것만).
 - HUD 선택 업데이트(2026-11-04): a1e97b7→92a6a5e의 HUD 구현·병합 두 커밋 중 자산 4개만 반영하고 문서 3개를 현재 로컬 설명과 병합했다. BP_Charactor의 유일한 그래프 변경은 FindTarget의 벽 확인 DrawDebugType=ForDuration→None이며 상호작용 로직은 동일하다. 새 컨트롤러 HUD 연결 및 위젯 2개 적용. 기존 캐릭터·컨트롤러 파일이 기준본과 같아 로컬 수정 충돌 없음.
-- 별도 복사본의 실제 PIE 16개 검사: HUD 생성, 조준점·빈/버튼/들기 문구, 색 슬롯 4개·키 1~4, 미획득 숨김·손전등/빨강 획득·반납·테스트 모드 표시 통과. 임시 상태 설정 함수는 검증 복사본의 메모리에서만 사용하고 저장하지 않았다. 적용한 원본 파일 4개는 Git 객체와 동일하다. 실제 로컬에서 HUD와 최근 장치 BP 9개 컴파일 오류·경고 0, Blue/Tutorial+Red/Green 로딩 및 일시정지 카메라 지원 확인. 모든 레벨 6개와 다른 BP·Config 해시 보존. 백업/결과 Saved/CodexBackups/HUDUpdate-20261104.
+- 별도 복사본의 실제 PIE 16개 검사: HUD 생성, 조준점·빈/버튼/들기 문구, 색 슬롯 4개·키 1~4, 미획득 숨김·손전등/빨강 획득·반납·테스트 모드 표시 통과. 임시 상태 설정 함수는 검증 복사본의 메모리에서만 사용하고 저장하지 않았다. 적용한 원본 파일 4개는 Git 객체와 동일하다. 실제 로컬에서 HUD와 최근 장치 BP 9개 컴파일 오류·경고 0, Blue/Tutorial+Red/Green 로딩 및 일시정지 카메라 지원 확인. 모든 레벨 6개와 다른 BP·Config 해시 보존. 백업/결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/HUDUpdate-20261104.
 - `BP_LightBlock`: BP_AvilityBlock 리다이렉터(사용 안 함).
 
 ---
@@ -148,7 +148,7 @@ BP를 고치기 전에 이 문서에서 대상 BP의 구성요소·변수·함�
 - OnChannelActive → 부모 → RelayActivate: 빈 태그는 무시. `GetAllActorsWithTag` 결과 중 유효하고 `BPI_Activatable`을 구현한 액터에 같은 번호의 Activate를 전달한다. 자기 자신과 다른 `BP_TagSignalRelay` 계열은 순환을 방지하기 위해 제외한다.
 - OnChannelDeactive → 부모 → RelayDeactivate: `RecipientActors`·`RecipientChannels`에 보관한 해당 채널의 대상만 분리하고 기록을 지운 뒤 Deactivate를 전달한다. 신호가 켜진 뒤 추가된 액터는 다음 활성화부터 대상이 된다. 다른 채널이나 다른 송신자의 신호 수는 유지된다. 검색은 활성화 시에만 실행하며 Tick은 추가하지 않는다.
 - 다락문 예: 모든 대상의 Actor Tags에 `Hatch_BlueHall`, WaitTrigger=true, StartOpen=false. 중계의 TargetTag=`Hatch_BlueHall`. BP_Trigger.Targets에는 중계 인스턴스 1개만 등록하고 Channel=0, NextLevel은 비운다. 기존 트리거는 Activate만 보내므로 이후 닫으려면 Timed 버튼·압력판 등 해제를 보내는 장치를 사용한다.
-- 저장본 검증: 별도 프로젝트의 BP_RealGameMode PIE 16개 통과. 다락문 3개 실제 열림, 다른 태그·중계 제외, 채널과 신호 수 유지, ReOn으로 다른 부모의 인터페이스 수신, 뒤늦게 추가된 대상의 신호 보호를 확인했다. 기존 맵·에셋은 수정하지 않았다. 결과는 `Saved/CodexBackups/TagSignalRelay-20261110`.
+- 저장본 검증: 별도 프로젝트의 BP_RealGameMode PIE 16개 통과. 다락문 3개 실제 열림, 다른 태그·중계 제외, 채널과 신호 수 유지, ReOn으로 다른 부모의 인터페이스 수신, 뒤늦게 추가된 대상의 신호 보호를 확인했다. 기존 맵·에셋은 수정하지 않았다. 결과는 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/TagSignalRelay-20261110`.
 
 ---
 
@@ -171,7 +171,7 @@ BP를 고치기 전에 이 문서에서 대상 BP의 구성요소·변수·함�
 **2026-11-02 로컬 추가 — RepeatOn**: Switch의 `NewEnumerator4` → Branch(IsOn). false면 IsOn=true → SendActivate, true면 SendDeactivate → IsOn=true → SendActivate. 처음 눌렀을 때부터 켜진 채로 유지하며, 이후에는 자기의 기존 신호 하나를 해제한 뒤 다시 제공하므로 ChannelCount가 누적되지 않는다. 채널 번호는 기존 SignalTargets의 Channel 사용(0으로 고정하지 않음). 다른 송신 장치의 신호와 ChannelRequired 계산은 기존 규칙을 따른다. 0번은 출발·정지만 하며 방향을 정방향으로 초기화하지 않는다.
 
 - 공유 enum을 사용하는 BP_BlockSignalTrigger에도 같은 RepeatOn 분기를 연결했다. 기존 네 모드와 모든 기본값은 유지. BP_ResetButton 자식은 기본 ReOn 유지, 파일 수정 없음.
-- 검증: 별도 임시 맵의 직접 BP 호출 27개 검사 통과. 100회 눌러도 신호 수 1, 다른 송신자 기여 보존, 0번 재출발/유지, 1번 반복 리셋, 2번 반복 방향 전환, 임의 채널·여러 대상, 기존 모드와 ResetButton 기본값 확인. 새 프로세스 오류·경고 0. F키 상호작용·Timed 만료 PIE는 미실시. 백업: Saved/CodexBackups/ButtonRepeatOn-20261102.
+- 검증: 별도 임시 맵의 직접 BP 호출 27개 검사 통과. 100회 눌러도 신호 수 1, 다른 송신자 기여 보존, 0번 재출발/유지, 1번 반복 리셋, 2번 반복 방향 전환, 임의 채널·여러 대상, 기존 모드와 ResetButton 기본값 확인. 새 프로세스 오류·경고 0. F키 상호작용·Timed 만료 PIE는 미실시. 백업: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ButtonRepeatOn-20261102.
 
 ### BP_ResetButton (리셋 버튼, BP_Button 자식 — 2026-11-01 그래프 확인, 2026-11-06 동작 확인)
 **구성요소**: 부모 것 + `ResetArea`(Box Collision, DefaultSceneRoot 자식, NoCollision, Hidden in Game — 범위 표시·계산용). Class Defaults `ButtonMode` = `ReOn`.
@@ -295,8 +295,8 @@ OnComponentBeginOverlap(Box)
 - EvaluateHomeConditions(사용자 재조정 2026-11-05): 대상 미준비, 또는 ControlMode=2이고 Busy면 무시한다. 두 조건 충족 AND PlatformPhase=0일 때 Mode=1/GatePaused=false → ReleaseReturnHold로 출발. 미충족 AND Mode=1이면 GatePaused=false → HoldReturnToStart로 귀환한다. 이동 중·건너편 대기 중 모두 귀환하며 출발 지연은 취소된다. 귀환 도중 조건 복구는 방향을 바꾸지 않고 시작점까지 복귀 완료 후 대기한다. 유지 입력으로 자동 재출발하지 않으며 새 조건 활성 전이가 필요하다.
 - HandleRemoteButton(사용자 재조정 2026-11-05): Ready만 검사하고 Busy는 검사하지 않는다. Mode=2/GatePaused=false → 현재 PlatformPhase가 1(전진/건너편 대기) 또는 3(출발 지연)이면 HoldReturnToStart, 0(시작점) 또는 2(귀환)이면 ReleaseReturnHold. 매 새 3번 활성 전이마다 현재 목적지를 반대로 바꾸며 지연 중에도 즉시 취소 가능. 중간 위치에서 기존 경로를 따라 반전하고 순간이동/예약/신호 누적 없음. 초록 Freeze는 유지하면서 방향만 변경한다. 독립 왕복 중 시작점 신호는 집계만 갱신하고 이동에는 개입하지 않는다.
 - ReceiveBeginPlay/ReceiveTick → InitializeController. 초기화되지 않았고 경로가 준비되면 Initialized=true → EvaluateHomeConditions → SetActorTickEnabled(false). 대상 BeginPlay보다 먼저 받은 시작점 입력도 보존한다. Tick에서 계속 이동/조건/도착을 재평가하지 않는다.
-- 기존 함수만 호출하여 경유지 순서·구간 속도·출발 지연·초록 Freeze·PressBox 기능을 유지한다. 플랫폼 채널 신호를 인위적으로 추가하지 않아 5번 유지 래치/0번 필요 개수와 충돌하지 않는다. 직접 플랫폼 신호와 혼용하지 말고 플랫폼 하나당 제어 BP 하나만 사용한다. ReturnOnSignalOff=false 권장. 시작점=MovePoint[0], 건너편=마지막 MovePoint. 연결표는 HTML #platform-controller. 백업·검증 Saved/CodexBackups/PlatformController-20261105.
-- 최초 정지/이동 중 입력 무시 구현 검증은 Saved/CodexBackups/PlatformController-20261105(54개 및 저장본 재검사). 현재 귀환/상시 반전 변경의 백업·검증은 Saved/CodexBackups/PlatformControllerReturn-20261105. 현재 동작은 위 재조정 설명을 따른다.
+- 기존 함수만 호출하여 경유지 순서·구간 속도·출발 지연·초록 Freeze·PressBox 기능을 유지한다. 플랫폼 채널 신호를 인위적으로 추가하지 않아 5번 유지 래치/0번 필요 개수와 충돌하지 않는다. 직접 플랫폼 신호와 혼용하지 말고 플랫폼 하나당 제어 BP 하나만 사용한다. ReturnOnSignalOff=false 권장. 시작점=MovePoint[0], 건너편=마지막 MovePoint. 연결표는 HTML #platform-controller. 백업·검증 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/PlatformController-20261105.
+- 최초 정지/이동 중 입력 무시 구현 검증은 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/PlatformController-20261105(54개 및 저장본 재검사). 현재 귀환/상시 반전 변경의 백업·검증은 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/PlatformControllerReturn-20261105. 현재 동작은 위 재조정 설명을 따른다.
 - 재조정 검증: 직접 36개 + 실제 큐브 압력판 진입/제거와 Togle/ReOn 버튼 PIE 19개, 총 55개 및 저장본 55개 재검사 통과. 이동 중 조건 해제/건너편 도착 후 조건 해제 귀환, 귀환 중 조건 복구 유지, 양방향 이동/출발 지연/Freeze 중 원격 목적지 전환, 조건 우회·구간 속도·경유지 인덱스·준비 전 신호·무효 대상 확인. 관련 BP 6개 컴파일 오류·경고 0. 열린 Blue 액터 2,365개 배치·선택·기존 신호/설정·dirty map 상태 보존, 기존 에셋 해시 변경은 BP_PlatformController 한 개뿐이다.
 
 ### BP_RespawnPointSetter — 다음 리스폰 위치 지정 (2026-11-05)
@@ -308,7 +308,7 @@ OnComponentBeginOverlap(Box)
 - 새 BP_AvilityBlock.SetRespawnDestination(Location)→Accepted: Move==Physics 검사 후 RespawnDestinationOverride=Location, HasRespawnDestinationOverride=true, ResetLocation=Location. 지원하지 않는 Move는 false이며 변경 없음. 두 새 내부 변수는 Instance Editable=false, 기본 false/0. BeginPlay의 기존 ResetLocation 대입 값만 SelectVector(override? RespawnDestinationOverride : 기존 메시 월드 위치)로 감싸 초기 신호를 보존한다. ResetRotation·물리·속도·HeldBlock·능력·위치·낙하 상태는 변경하지 않는다.
 - 실제 복귀는 기존 BP_Respawn/PressBox/ResetButton 등이 ResetToStart를 호출할 때 수행된다. 부모 ResetToStart/자식 FallingHazardBlock.ResetToStart는 그대로 사용한다. 메타데이터를 바꿀 때 실제 리스폰을 호출하지 않는다. 기존 Fixed·Patrol·ReturnPlatform 경로는 대상이 아니며 새 함수에서 거절한다. 비블록 BP는 새 인터페이스를 구현하고 자체 리스폰 경로가 저장 위치를 사용하도록 해야 한다.
 - 설정 예: 새 지점에 BP_RespawnPointSetter 배치 → RespawnTargets=[해당 Physics 블록] → 버튼/압력판 SignalTargets Target=중간 BP/Channel=0, BP_Trigger는 Targets 사용. BP_Respawn.ResetBlock=true 유지. DestinationActor를 지정하면 그 지점의 현재 월드 위치를 사용하며, 비우면 중간 BP 위치. 위치는 메시 피벗 기준이며 회전·스케일을 바꾸지 않는다. 최신 활성화가 마지막 저장 위치를 결정하고 신호 해제는 되돌리지 않는다. SaveGame과 무관한 현재 플레이 상태이다.
-- 검증: 신규 PIE 46개(실제 기존 버튼·압력판·플레이어 트리거와 BP_Respawn 접촉 포함), 기존 ReturnPlatform 118개·낙하 신호 62개·물리/밀기/주기 56개 회귀 통과. 저장본 신규 46개 재확인 및 관련 9개 BP 컴파일 오류·경고 0. 비블록 인터페이스 경로는 컴파일 검증이며 사용자 정의 수신 BP의 자체 리스폰 구현은 별도 필요하다. Tutorial+Red 액터 6,319개 배치·선택, 기존 블록/메시 12개 설정, dirty map/content 상태 보존. 기존 에셋 해시 변경은 BP_AvilityBlock 1개이며 새 에셋은 BP_RespawnPointSetter/BPI_RespawnDestination. 결과 Saved/CodexBackups/RespawnPointSetter-20261104.
+- 검증: 신규 PIE 46개(실제 기존 버튼·압력판·플레이어 트리거와 BP_Respawn 접촉 포함), 기존 ReturnPlatform 118개·낙하 신호 62개·물리/밀기/주기 56개 회귀 통과. 저장본 신규 46개 재확인 및 관련 9개 BP 컴파일 오류·경고 0. 비블록 인터페이스 경로는 컴파일 검증이며 사용자 정의 수신 BP의 자체 리스폰 구현은 별도 필요하다. Tutorial+Red 액터 6,319개 배치·선택, 기존 블록/메시 12개 설정, dirty map/content 상태 보존. 기존 에셋 해시 변경은 BP_AvilityBlock 1개이며 새 에셋은 BP_RespawnPointSetter/BPI_RespawnDestination. 결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/RespawnPointSetter-20261104.
 
 ### BP_Door / BP_Door2 (미닫이 문)
 **구성요소**: `DefaultSceneRoot` → `SM_DoorFrame_Light`, `LeftDoor`, `RightDoor`. BP_Door2는 메시만 다르고 그래프 동일.
@@ -349,13 +349,13 @@ OnComponentBeginOverlap(Box)
 - Finished → WaitTrigger 꺼짐이면 Delay(HatchWait) → 방향 반대로 (반복형 루프).
 - `OnChannelActive/Deactive`: Parent → WaitTrigger → 채널 분기. `CloseSignalChannel`의 활성화는 열기 신호가 유지 중이어도 `HatchClose`를 호출하고, 해제는 개폐 동작을 일으키지 않는다. 다른 채널은 기존 `HatchOpen` / `HatchClose` 경로를 사용한다. IsStartOn의 0번은 StartOpen으로 신호 반전. StartOpen 초기 열린 자세는 지연 없이 설정한다.
 - 반복형: 기존 HatchWait 뒤 새 방향의 OpenDelay/CloseDelay가 추가된다. 최초 자동 열림에도 OpenDelay 적용. 신호형의 대기 중 반대 입력은 이전 예약을 취소하며, 이동 중 양수 지연 요청은 현재 자세에서 멈춘 뒤 해당 지연 후 이어 움직인다.
-- 지연 추가 검증(2026-11-03): 별도 PIE에서 개별 열림/닫힘 시간, 중복 입력, 양방향 예약 취소, 중간 각도 정지·재개, 0/음수, StartOpen 반전, 다중 신호·필요 개수 및 자동 반복 확인. 컴파일 오류·경고 0. 백업/결과 `Saved/CodexBackups/HatchDelay-20261103`.
+- 지연 추가 검증(2026-11-03): 별도 PIE에서 개별 열림/닫힘 시간, 중복 입력, 양방향 예약 취소, 중간 각도 정지·재개, 0/음수, StartOpen 반전, 다중 신호·필요 개수 및 자동 반복 확인. 컴파일 오류·경고 0. 백업/결과 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/HatchDelay-20261103`.
 - 완전 열림 조건부 대기(2026-11-04, 신호 해제 기준으로 정정): `UseFullyOpenClose` = CloseAfterFullyOpen AND WaitTrigger. RequestFullyOpenClose에서 IsHatchFullyOpen=true일 때만 RecordHatchFullyOpen → QueueFullyOpenClose로 닫기 요청 시점부터 전체 CloseDelay를 예약한다. false면 HatchDelayTimerHandle 해제 → HatchDelayPending=false → ExecuteHatchClose로 현재 각도에서 즉시 역방향 이동. OpenDelay 중 해제도 열기 예약을 취소한다. 조기 해제에 강제로 끝까지 열던 동작은 사용하지 않는다.
 - Timeline Finished → HandleHatchMotionFinished → 기존 반복 모드 분기. 정방향 완료는 RecordHatchFullyOpen에서 최초 완료 여부·시각을 기록한다. HatchFullyOpenTime은 더 이상 닫힘 지연 계산에 사용하지 않는다. QueueFullyOpenClose는 모드·닫기 요청·완료 여부를 확인하고, K2_IsTimerActiveHandle=true면 중복 예약을 무시한다. 대기 시간 = Max(CloseDelay,0), 양수면 별도 단발 타이머, 0이면 즉시 FinishFullyOpenClose → ExecuteHatchClose. 실제 닫기 시작에서 ResetFullyOpenClose로 플래그·타이머 정리.
 - 새 열기 요청은 닫기 래치·타이머를 취소한다. 계속 밟으면 열린 채 유지하며, 얼마나 오래 열린 상태였든 신호가 끊긴 순간부터 전체 CloseDelay를 기다린다. 다시 밟았다 떼면 새 해제 시점부터 전체 지연을 적용한다. StartOpen 초기 자세·신호 반전은 유지하며 반전된 닫기 요청부터 대기한다. 자동 모드와 옵션 꺼짐은 기존 경로 유지.
-- 검증: 실제 PressurePlate의 OpenDelay 중 이탈/이동 중 이탈, 완전 열림 뒤 유지 시간, 정지한 중간 각도 회복, 닫기 예약 중 재입력·늦은 해제, StartOpen, 0/음수, 필요 신호 수, 자동 반복 및 기존 지연 회귀 검사 통과. Blue의 발판 BP_PressurePlate_C_3 연결 Hatch 8개(BP_Hatch~3, 5~9)에 CloseAfterFullyOpen=true 적용, 기존 CloseDelay=1초·배치·속도·메시·신호 목록 보존. BP_Hatch4는 기존 설정 유지. 사용자 편집 상태 675개 액터 백업·저장. `Saved/CodexBackups/HatchFullyOpenClose-20261104`.
-- 정정 검증: 실제 발판으로 열림 지연 중 해제→예약 취소, 중간 해제→즉시 역방향/완전 열림 미도달, 완전히 연 뒤 해제→완료 시각 기준 대기를 연속 확인. 부분 개방 정지 상태도 즉시 닫히며, 필요 신호 수·재입력·늦은 해제·StartOpen·0/음수·기존 옵션 꺼짐과 자동 반복도 통과. 현재 사용자 편집 상태 667개 액터 및 Hatch 9개 설정·선택·발판 연결 보존. `Saved/CodexBackups/HatchEarlyReleaseClose-20261104`.
-- 신호 해제 기준 변경 검증(2026-11-04): 실제 발판을 완전 열림 뒤 CloseDelay보다 오래 밟아도 해제부터 전체 지연을 기다림. 직접 신호·마지막 송신자 해제·중복 닫기 요청의 예약 유지·재입력 취소 후 새 해제·StartOpen·0/음수·조기 해제·기존 옵션 꺼짐·자동 반복 확인. 컴파일 오류·경고 0. 현재 Blue 사용자 편집 상태 802개 액터를 백업·저장하고 Hatch 9개 설정·배치·선택·발판 연결 보존. 닫힘 대기의 현재 기준은 신호 해제이며, 위 과거 검증의 완료 시각 기준을 대체한다. `Saved/CodexBackups/HatchSignalOffDelay-20261104`.
+- 검증: 실제 PressurePlate의 OpenDelay 중 이탈/이동 중 이탈, 완전 열림 뒤 유지 시간, 정지한 중간 각도 회복, 닫기 예약 중 재입력·늦은 해제, StartOpen, 0/음수, 필요 신호 수, 자동 반복 및 기존 지연 회귀 검사 통과. Blue의 발판 BP_PressurePlate_C_3 연결 Hatch 8개(BP_Hatch~3, 5~9)에 CloseAfterFullyOpen=true 적용, 기존 CloseDelay=1초·배치·속도·메시·신호 목록 보존. BP_Hatch4는 기존 설정 유지. 사용자 편집 상태 675개 액터 백업·저장. `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/HatchFullyOpenClose-20261104`.
+- 정정 검증: 실제 발판으로 열림 지연 중 해제→예약 취소, 중간 해제→즉시 역방향/완전 열림 미도달, 완전히 연 뒤 해제→완료 시각 기준 대기를 연속 확인. 부분 개방 정지 상태도 즉시 닫히며, 필요 신호 수·재입력·늦은 해제·StartOpen·0/음수·기존 옵션 꺼짐과 자동 반복도 통과. 현재 사용자 편집 상태 667개 액터 및 Hatch 9개 설정·선택·발판 연결 보존. `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/HatchEarlyReleaseClose-20261104`.
+- 신호 해제 기준 변경 검증(2026-11-04): 실제 발판을 완전 열림 뒤 CloseDelay보다 오래 밟아도 해제부터 전체 지연을 기다림. 직접 신호·마지막 송신자 해제·중복 닫기 요청의 예약 유지·재입력 취소 후 새 해제·StartOpen·0/음수·조기 해제·기존 옵션 꺼짐·자동 반복 확인. 컴파일 오류·경고 0. 현재 Blue 사용자 편집 상태 802개 액터를 백업·저장하고 Hatch 9개 설정·배치·선택·발판 연결 보존. 닫힘 대기의 현재 기준은 신호 해제이며, 위 과거 검증의 완료 시각 기준을 대체한다. `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/HatchSignalOffDelay-20261104`.
 
 ### BP_Light (맵 광원)
 **구성요소**:
@@ -395,12 +395,12 @@ DefaultSceneRoot
 
 ### BP_BlinkLight (신호로 반복 점멸 / 한 번 점등, BP_Light 자식 — 2026-11-03)
 
-2026-11-05 레벨 안개 표시: Tutorial+Red·Green·Blue의 기존 BP_Light/BP_BlinkLight 인스턴스 9개는 SpotLight의 Volumetric Scattering Intensity=40. 밝기20·색·켜짐 상태·그림자·빛 판정과 BP 기본값/그래프는 유지했다. 각 맵의 `Lighting/Atmosphere/Fog_Spectrum_LightPaths`는 Density .006, Extinction .5, Scattering Distribution .05, View Distance8000cm인 볼류메트릭 안개다. 환경 전등과 Blue의 DirectionalLight는 산란0. 일반 Fog Max Opacity는 볼류메트릭 안개의 불투명도를 제한하지 않는다. 새 광원을 배치하면 기존 기본 산란2가 적용되므로 필요할 때 인스턴스 컴포넌트에서 조절한다. 백업·검증 `Saved/CodexBackups/LightPathFog-20261105`, `Saved/FogPass20261105`.
+2026-11-05 레벨 안개 표시: Tutorial+Red·Green·Blue의 기존 BP_Light/BP_BlinkLight 인스턴스 9개는 SpotLight의 Volumetric Scattering Intensity=40. 밝기20·색·켜짐 상태·그림자·빛 판정과 BP 기본값/그래프는 유지했다. 각 맵의 `Lighting/Atmosphere/Fog_Spectrum_LightPaths`는 Density .006, Extinction .5, Scattering Distribution .05, View Distance8000cm인 볼류메트릭 안개다. 환경 전등과 Blue의 DirectionalLight는 산란0. 일반 Fog Max Opacity는 볼류메트릭 안개의 불투명도를 제한하지 않는다. 새 광원을 배치하면 기존 기본 산란2가 적용되므로 필요할 때 인스턴스 컴포넌트에서 조절한다. 백업·검증 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/LightPathFog-20261105`, `C:/lightgame_ai/Work/GaesinLight-이전작업/FogPass20261105`.
 
 - Linear 이동 적용(2026-11-03): 부모 BP_Light의 MoveTimeline은 곡선 보간이라 MoveSpeed=200이어도 중간 최대 약 300cm/s. 자식의 기존 EventGraph BeginPlay → Parent: BeginPlay 뒤에 SetFloatCurve(MoveTimeline, CF_BlinkLight_MoveLinear, Alpha)를 연결했다. 새 CurveFloat `Content/BluePrint/CF_BlinkLight_MoveLinear.uasset`는 (0,0)→(1,1)의 Linear 키 두 개. 부모의 이동 범위·PlayRate 초기화·빛 스캔을 실행한 뒤 자식 인스턴스의 이동 트랙만 교체한다. 부모 BP_Light 및 BP_AvilityBlock 파일은 그대로. 기존 4번 이동·역방향과 7번 점멸·시작 지연을 유지하며 새 인스턴스 설정은 필요 없다.
 - Linear 검증: 450cm / 200cm/s에서 광원 2.250초, 기둥 2.267초. 매 프레임 광원 진행률=타임라인 시각, 이동 중 차이 최대 3.33cm(기둥의 첫 MovePoint[0] 처리 1프레임 차이). 종전 곡선에 의한 약 47cm 앞섬 제거. 이동 5개와 기존 점멸/시작 지연 회귀 125개, 총 130개 검사 통과. 컴파일 오류·경고 0. BlinkStartDelay는 점등에만 적용된다.
-- 작업 복구: 열린 에디터에서 미완성 BeginPlay 함수 그래프를 제거한 뒤 컴파일 중 비정상 종료되어, 이후 수정·검증은 별도 편집기로 진행했다. Blue_Auto4 자동 저장본의 액터 607개와 기록해 둔 광원·기둥 3개의 배치/설정을 확인한 뒤 엔진과 동일한 복사 방식으로 Blue.umap 복구. 원래 디스크 맵과 자동 저장본 모두 `Saved/CodexBackups/BlinkLightLinearMovement-20261103`에 보존. 사용자 편집기를 다시 열고 선택 액터 복원. 이 작업에서 GitHub PR 수정·추가 업로드 없음.
-- 시작 지연 검증(2026-11-03): 실제 PIE 125개 검사 통과. 트리거 수신 후 0.8초 대기, 이후 0.3초 켜짐/0.2초 꺼짐 유지, 지연 중 취소·재시작·중복 입력·0/음수·기존 반복 동작 확인. Green 맵의 기존 광원 3개 위치·설정과 기존 파일 해시 보존. 결과 `Saved/CodexBackups/BlinkLightStartDelay-20261103/verification.json`.
+- 작업 복구: 열린 에디터에서 미완성 BeginPlay 함수 그래프를 제거한 뒤 컴파일 중 비정상 종료되어, 이후 수정·검증은 별도 편집기로 진행했다. Blue_Auto4 자동 저장본의 액터 607개와 기록해 둔 광원·기둥 3개의 배치/설정을 확인한 뒤 엔진과 동일한 복사 방식으로 Blue.umap 복구. 원래 디스크 맵과 자동 저장본 모두 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BlinkLightLinearMovement-20261103`에 보존. 사용자 편집기를 다시 열고 선택 액터 복원. 이 작업에서 GitHub PR 수정·추가 업로드 없음.
+- 시작 지연 검증(2026-11-03): 실제 PIE 125개 검사 통과. 트리거 수신 후 0.8초 대기, 이후 0.3초 켜짐/0.2초 꺼짐 유지, 지연 중 취소·재시작·중복 입력·0/음수·기존 반복 동작 확인. Green 맵의 기존 광원 3개 위치·설정과 기존 파일 해시 보존. 결과 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BlinkLightStartDelay-20261103/verification.json`.
 `Content/BluePrint/BP_BlinkLight.uasset`. BP_Light를 부모로 하는 자식이며 메시·색·회전·이동·빛 판정과 BeginPlay를 상속한다. 기존 광원과 레벨은 자동 교체하지 않는다.
 
 | 변수 | 설명 |
@@ -422,8 +422,8 @@ DefaultSceneRoot
 - 7번 외 OnChannelActive/Deactive는 부모 호출. 부모 IsStartOn을 상속하여 7번은 StartLightOn의 반전을 받지 않음. ChannelRequired의 합산·임계값 유지.
 - 연결: BP_Trigger의 **Targets** 배열에 이 자식과 Channel=7, NextLevel 비움. 트리거는 Activate만 보내므로 통과 후 계속 점멸. 버튼 JustOn/Togle/Timed·발판도 가능. ReOn은 즉시 Deactivate해서 점멸을 바로 중지하므로 지속 점멸용으로 쓰지 않는다. 점멸 전원은 7번으로 제어하고, 실행 중 0번 전원 신호와 혼용하면 다음 단계에서 타이머가 전원을 다시 설정한다.
 - 단발 모드 사용(2026-11-04): RepeatBlink=false, BlinkOnTime=켜짐 시간, BlinkStartDelay=필요한 시작 지연. BP_Button 또는 BP_BlockSignalTrigger의 ReOn과 Channel=7을 연결하면 매 입력에 한 번 점등한다. RepeatOn도 가능. 실행/지연 중 새 입력은 기존 StartBlink 가드로 무시하며 완료 시각을 미루지 않는다. 완료 뒤 새로운 7번 활성화에서 전체 지연부터 다시 시작한다. 타이머 완료는 ChannelCount를 임의로 초기화하지 않는다. 계속 유지된 신호는 한 번 꺼졌다 다시 켜져야 재작동한다. BP_Trigger는 기본 한 번 작동하는 장치이므로 반복 재점등에는 재입력 가능한 버튼/신호 구역을 사용한다.
-- 단발 검증: 실제 PIE 34개 검사(ReOn 재점등, 정확한 ON 시간·자동 정지·신호 유지 시 재점등 없음·중복 무시·지연·0/음수·필요 신호 수·빛 기여 정리·EndPlay) 및 기존 반복/시작 지연 PIE 125개 통과. 기존 Linear 이동 그래프·부모 BP 보존. 백업/결과 Saved/CodexBackups/BlinkLightSingleShot-20261104.
-- 검증 결과: 임시 PIE 77개 검사 통과. 실제 플레이어 진입·시간·독립 인스턴스·정지/재시작·부모 상속·빛 기여 해제 확인. 빌드 컴파일 오류·경고 0. 결과 `Saved/CodexBackups/BlinkLight-20261103/verification.json`. 기존 Content/Config 파일 해시 일치, 새 광원만 추가.
+- 단발 검증: 실제 PIE 34개 검사(ReOn 재점등, 정확한 ON 시간·자동 정지·신호 유지 시 재점등 없음·중복 무시·지연·0/음수·필요 신호 수·빛 기여 정리·EndPlay) 및 기존 반복/시작 지연 PIE 125개 통과. 기존 Linear 이동 그래프·부모 BP 보존. 백업/결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BlinkLightSingleShot-20261104.
+- 검증 결과: 임시 PIE 77개 검사 통과. 실제 플레이어 진입·시간·독립 인스턴스·정지/재시작·부모 상속·빛 기여 해제 확인. 빌드 컴파일 오류·경고 0. 결과 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BlinkLight-20261103/verification.json`. 기존 Content/Config 파일 해시 일치, 새 광원만 추가.
 
 ### BP_Light2 (상자형 맵 광원, 2026-10-25 완료)
 BP_Light 복사본. 변수·LightScan·IsLit·채널 번호·OnChannelActive/Deactive는 BP_Light와 같음. 차이는 움직이는 대상(액터 → 컴포넌트)뿐. (`BP_Light1`은 BP_Light2로 가는 리다이렉터 — 이름 변경 흔적, 에디터에서 안 보임, 그냥 둠)
@@ -497,22 +497,22 @@ DefaultSceneRoot
 - `StepSignalFall`은 MaintainSharedFallState로 대기 물리/가시성·낙하 속도 기록을 유지한 뒤 CycleInitialized/WaitingForFall/FallSequenceStarted/출발 시각을 확인하여 ReleaseFall 호출. ReleaseFall의 새 모드 분기는 허가+대기를 검사하고 기존 공통 시계 전용 가드만 건너뛴다. 기존 3번 정지·신호 허가·IsFrozen 및 실제 물리 출발 처리는 그대로다. QueueNextFall에서 모드 켬이면 FallSequenceStarted=false → HoldForFall. ResetToStart의 부모 리셋/속도 초기화·연속 리셋 방지는 유지한다.
 - 새 모드는 RepeatFalls/RepeatInterval/UseSharedSchedule보다 우선하며 공통 시계를 자동 시작·합류시키지 않는다. 신호마다 StartDelay를 적용한다. WaitForStartSignal 값과 무관하게 첫 신호도 필요하며, HideWhileWaiting은 그대로 사용한다. ResumeSignalFall은 3번 해제 시 허가된 대기의 남은 시간만 복원하고, 허가되지 않은 블록은 계속 대기시킨다. Freeze/Unfreeze 역시 새 허가를 만들지 않는다.
 - 연결: 블록의 RequireSignalEachFall=true. 반복 입력 장치는 BP_Button ReOn 또는 BP_BlockSignalTrigger ReOn, Target=이 블록 / Channel=0. 리스폰 구역의 ResetBlock=true. 부모 ChannelCount/ChannelRequired 유지. 유지형 신호는 끊겼다가 다시 켜져 임계값을 넘어야 다음 허가가 생기며, 기본 BP_Trigger는 1회 송신이므로 반복 출발에는 반복 송신 장치를 사용한다. 기존 레벨 인스턴스는 새 옵션 기본 false로 보존한다.
-- 검증: 새 모드 및 경계 조건 PIE 62개(신호 전 대기·실제 BP_Respawn 왕복·공중 입력 미예약·지연 중 중복·초기화 전 신호·다중 필요 신호·Freeze/3번 정지·독립 인스턴스·기존 공통 시간표), 기존 물리/밀기/반복 낙하 회귀 PIE 56개 통과. 컴파일 오류·경고 0. 열린 Tutorial+Red의 6,319개 액터 Transform과 낙하 블록 1개 기존 설정·선택, 맵 clean 상태를 보존하고 BP_FallingHazardBlock만 저장했다. 첫 병렬 회귀의 프레임 지연으로 주기 허용 오차 검사가 실패했으나 단독 재검사에서 기존 56개 전부 통과했다. 백업·결과 Saved/CodexBackups/FallingHazardEachSignal-20261104.
+- 검증: 새 모드 및 경계 조건 PIE 62개(신호 전 대기·실제 BP_Respawn 왕복·공중 입력 미예약·지연 중 중복·초기화 전 신호·다중 필요 신호·Freeze/3번 정지·독립 인스턴스·기존 공통 시간표), 기존 물리/밀기/반복 낙하 회귀 PIE 56개 통과. 컴파일 오류·경고 0. 열린 Tutorial+Red의 6,319개 액터 Transform과 낙하 블록 1개 기존 설정·선택, 맵 clean 상태를 보존하고 BP_FallingHazardBlock만 저장했다. 첫 병렬 회귀의 프레임 지연으로 주기 허용 오차 검사가 실패했으나 단독 재검사에서 기존 56개 전부 통과했다. 백업·결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/FallingHazardEachSignal-20261104.
 - 저장본을 새 언리얼 프로세스에서 다시 로딩해 컴파일 오류·경고 0 및 새 모드/경계 조건 실제 PIE 62개 재확인. Content/Config 전체 비교에서 BP_FallingHazardBlock만 변경되었고 맵 파일·부모·리스폰·ReturnPlatform 및 다른 BP는 보존했다.
 - 공통 시간표 추가(2026-11-03): 디테일 **Shared Schedule → UseSharedSchedule**(기본 false), **ScheduleController**(BP_FallSchedule 참조). 같은 컨트롤러의 최초 시작 시각을 공유하고 각 블록의 StartDelay / RepeatInterval로 절대 출발 시각을 계산한다. 공통 모드에서도 기존 Fall Cycle의 시간 변수를 그대로 수정. RepeatInterval은 양수 필수이며 0 이하면 대기. StartDelay는 0 이상으로 보정, 양수 주기는 최소 0.01초.
 - 새 `BP_FallSchedule`(BP_Activate 자식): 내부 ScheduleStarted=false, ScheduleStartTime=0. StartSchedule은 최초 한 번 Now를 기록하며 0번 Activate로 시작 가능. Deactivate나 반복 입력은 시계를 정지·재시작하지 않는다. 기존 블록 0번도 StartSharedFallSchedule을 통해 같은 시계를 시작한다. 연결된 블록 중 하나가 0번을 받으면 전체가 같은 기준 시각으로 합류. 하나라도 WaitForStartSignal=false면 그 블록 초기화가 전체 시계를 자동 시작하므로 신호 시작 그룹은 전부 true로 둔다.
 - StepSharedFallSchedule은 대기/공중/초록 정지/3번 정지 중에도 매 프레임 차례 번호를 소비한다. 이미 지난 차례는 재실행하지 않음. 출발 시각은 ClockStart+Max(StartDelay,0)+회차×Max(RepeatInterval,0.01). 프레임 허용 오차는 Min(0.1초, 주기×0.25). 준비되지 않은 차례나 큰 프레임 지연은 건너뛴다. LastSharedScheduleSlot=-1, SharedReleaseAllowed=false 내부 변수로 중복·직접 ReleaseFall 우회 방지.
 - 공통 모드: SetMove의 기존 초기화 뒤 InitializeSharedFallSchedule 실행. StepFallCycle → StepSharedFallSchedule, QueueNextFall → HoldForFall, ResumeFallSpawning → ResumeSharedFallSchedule(시계/남은 시간 수정 없이 정지 해제 후 다음 차례 대기). ReleaseFall은 SharedReleaseAllowed일 때만 기존 물리 출발 처리 실행. 공중 물리·플레이어 밀기용 속도 기록은 MaintainSharedFallState에서 유지. Freeze/Unfreeze·기존 리스폰·0/3번의 의미 유지. RepeatFalls=false는 첫 차례만 시도. UseSharedSchedule=false는 기존 개별 주기·남은 시간 재개를 유지한다.
 - Green 맵: `FallSchedule_Green_ThreeGroups` 하나 추가. 기존 12개(첫 묶음 BP_FallingHazardBlock~4 / 둘째 5~8 / 셋째 9~12)를 같은 시계에 연결. StartDelay=0 / 3 / 6초, RepeatInterval=모두 9초, RepeatFalls=true, WaitForStartSignal=true. 실제 Green에서 높은 블록의 정상 복귀까지 약 6.8초가 걸려 초기 제안 5.25초 대신 여유 있는 9초 주기와 균등한 3초 간격으로 확정. 다른 낙하 블록 2개와 기존 트리거 대상·위치·외형·색·밀기 설정 보존. 맵 수정 전 디스크 및 사용자 미저장 작업을 저장한 기준본을 각각 백업하고, 요청한 설정 적용 후 Green 저장.
-- 검증: 임시 12개 블록 및 기존 낙하·신호·정지 회귀 172개, 실제 Green 정지/재개 47개와 정상 반복 43개, 총 262개 검사 통과. 최종 9초 주기에서 12개 전부 4회씩 원래 차례에 출발했고, 정지 해제한 블록도 18초/21초 원래 차례에 합류. 공통 모드의 초록빛/3번 정지 회차 건너뛰기·고정 출발 시각·독립 시계·직접 호출 방어·실제 높이/리스폰 검증. 준비 지연으로 실제 레벨에서 더 많은 회차를 건너뛰어도 출발은 원래 시간표에만 일치. 공중에서 초록빛이 풀린 물체의 낙하 재개는 그대로이며 새 출발과는 별개. 컴파일 오류·경고 0. 변경은 이 BP·새 BP_FallSchedule·Green.umap 및 문서. 결과/백업 `Saved/CodexBackups/FallingHazardSharedSchedule-20261103`.
+- 검증: 임시 12개 블록 및 기존 낙하·신호·정지 회귀 172개, 실제 Green 정지/재개 47개와 정상 반복 43개, 총 262개 검사 통과. 최종 9초 주기에서 12개 전부 4회씩 원래 차례에 출발했고, 정지 해제한 블록도 18초/21초 원래 차례에 합류. 공통 모드의 초록빛/3번 정지 회차 건너뛰기·고정 출발 시각·독립 시계·직접 호출 방어·실제 높이/리스폰 검증. 준비 지연으로 실제 레벨에서 더 많은 회차를 건너뛰어도 출발은 원래 시간표에만 일치. 공중에서 초록빛이 풀린 물체의 낙하 재개는 그대로이며 새 출발과는 별개. 컴파일 오류·경고 0. 변경은 이 BP·새 BP_FallSchedule·Green.umap 및 문서. 결과/백업 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/FallingHazardSharedSchedule-20261103`.
 - 개별 모드 정지 신호(2026-11-03): **3번 Activate = 다음 낙하 정지, Deactivate = 남은 대기 시간부터 재개**. 공통 모드는 위 시간표 정책을 따름. 낙하 중인 물체의 위치·속도·물리는 건드리지 않고 기존 BP_Respawn으로 돌아온 뒤 HoldForFall 상태에서 대기한다. HideWhileWaiting 설정을 그대로 사용. 0번 시작 신호는 기존 동작 유지. 영구 정지는 기존 BP_Trigger의 Targets에 이 블록/Channel=3, NextLevel 비움. Togle 버튼·발판은 유지되는 동안 정지, 해제 시 재개. ReOn은 바로 재개되므로 지속 정지용 아님.
 - 새 내부 FallSignalPaused(bool=false), PausedFallRemaining(real=0). PauseFallSpawning은 최초 정지에 Max(NextReleaseTime−Now,0)를 저장하고 대기 중인 본체만 HoldForFall. 중복 정지/재개 콜백은 무시. ResumeFallSpawning은 해제 후 초기화 완료라면 NextReleaseTime=Now+남은 시간 → StepFallCycle. 공중에서 재개해도 물리를 리셋하지 않는다.
 - ReleaseFall 시작 가드로 모든 재출발을 막고, QueueNextFall은 정지 중 주기를 건너뛰거나 시간을 다시 계산하지 않고 HoldForFall만 실행. RepeatFalls=false 또는 RepeatInterval<=0 경로도 정지 적용. InitializeFallCycle·StartFallSequence가 출발 시간을 정하면 CapturePausedFallDelay가 정지 중 남은 시간을 갱신하므로 초기화 전 정지·정지 중 0번 시작도 정상 처리. 초록 Freeze는 독립적으로 유지되어 두 정지 조건이 모두 해제되어야 출발.
-- 3번 외 OnChannelActive/Deactive와 IsStartOn은 기존 흐름 유지. ChannelRequired 기본 맵에 3→1 추가, 기존 키·사용자 값 보존. 실제 PIE 117개 검사 통과(기존 시작/낙하/밀기 회귀 포함), 컴파일 오류·경고 0. 배치된 14개 인스턴스 위치·기존 설정 보존(새 기본 채널 3만 추가). 다른 Content/Config·레벨 파일 해시 일치. 백업/결과: `Saved/CodexBackups/FallingHazardPause-20261103`.
+- 3번 외 OnChannelActive/Deactive와 IsStartOn은 기존 흐름 유지. ChannelRequired 기본 맵에 3→1 추가, 기존 키·사용자 값 보존. 실제 PIE 117개 검사 통과(기존 시작/낙하/밀기 회귀 포함), 컴파일 오류·경고 0. 배치된 14개 인스턴스 위치·기존 설정 보존(새 기본 채널 3만 추가). 다른 Content/Config·레벨 파일 해시 일치. 백업/결과: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/FallingHazardPause-20261103`.
 - 신호 시작 추가(2026-11-03): Fall Cycle의 WaitForStartSignal [I] 기본 false. true면 0번 Activate를 받을 때까지 무기한 대기. 0번을 한 번 받은 시점부터 StartDelay를 계산해 반복을 시작한다. 0번 Deactivate/재입력은 무시하므로 ReOn 펄스도 가능. 신호가 BeginPlay보다 빨라도 보존. 기본 false는 기존 자동 낙하 유지.
 - 새 내부 FallSequenceStarted/CycleInitialized. InitializeFallCycle은 NOT WaitForStartSignal OR 기존 시작 래치, CycleInitialized=true. ReleaseFall에 신호 가드. StartFallSequence는 옵션 켬 AND 아직 시작 전일 때만 래치 → 초기화 후면 NextReleaseTime=Now+Max(StartDelay,0) → StepFallCycle. OnChannelActive 0은 시작, 3은 정지, 나머지 부모 호출. OnChannelDeactive 0은 무시, 3은 재개, 나머지 부모. IsStartOn은 false로 부모 Patrol의 StartMoving 반전이 0번 시작 명령에 영향을 주지 않음. ChannelRequired 임계값은 그대로.
 - 플레이어 진입 연결: 기존 BP_Trigger의 Targets 배열(이름 주의)에 Target=이 낙하 블록, Channel=0, NextLevel 비움. 여러 블록을 함께 넣고 각 StartDelay로 순서 조절. 블록 진입용 BP_BlockSignalTrigger는 SignalTargets에 같은 Target/Channel 설정.
-- 신호 대기·실제 BP_Trigger 플레이어 진입·신호 기준 지연/반복·중복/꺼짐 무시·초기 신호·요구 개수·기존 낙하/밀기/초록 정지, 별도 PIE 77개 검사 통과. 기존 레벨 4개 인스턴스의 위치·회전·스케일·설정 보존. 결과 Saved/CodexBackups/FallingHazardSignal-20261103.
+- 신호 대기·실제 BP_Trigger 플레이어 진입·신호 기준 지연/반복·중복/꺼짐 무시·초기 신호·요구 개수·기존 낙하/밀기/초록 정지, 별도 PIE 77개 검사 통과. 기존 레벨 4개 인스턴스의 위치·회전·스케일·설정 보존. 결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/FallingHazardSignal-20261103.
 - BP_AvilityBlock 자식. 기존 BP·플레이어·Levels 파일 수정 없음. Content/BluePrint/BP_FallingHazardBlock.uasset. 자연 중력 낙하 + 출발 지연/반복 위상 + 낙하 충돌 시 옆으로 밀기.
 - 부모 BeginPlay 상속. SetMove에서 Move=Physics 강제 → Parent SetMove → InitializeFallCycle. 이후 부모가 BaseSize/ResetLocation/ResetRotation 저장. CanGrab 기본 false. UserStaticMesh·색 반응·초록 충전/유지 시간 상속. 감쇠/최고속도/질량은 바꾸지 않음.
 - Fall Cycle [I]: StartDelay(0초), RepeatFalls(true), RepeatInterval(4초), HideWhileWaiting(true). 같은 높이에 배치하고 StartDelay 0/0.5/1/1.5/2/2.5/3/3.5, RepeatInterval=4로 8개 출발. 대기 중 본체 물리/충돌을 끄며 기본적으로 숨김. 빛 수신/잡기 불가. HideWhileWaiting=false면 보이기만 함.
@@ -521,7 +521,7 @@ DefaultSceneRoot
 - Player Push [I]: EnablePlayerPush=true, PushSpeed=500cm/s, PushUpSpeed=100cm/s(현재 수직 속도에 추가), MinImpactSpeed=150cm/s, PushCooldown=0.5초, UseCustomPushDirection=false, PushDirection=(1,0,0)(액터 로컬), EscapeClearance=10cm, MaxEscapeDistance=500cm.
 - 실제 본체 Hit + Character만 허용. 직전/현재 아래쪽 물리 속도로 문턱 확인. 대기/정지/저속 접촉 제외. 실제 움직이는 StaticMesh Bounds 중심에서 플레이어 쪽 수평 방향, 중심이 같으면 액터 오른쪽/월드 X 대체. Custom은 로컬 방향을 액터 회전으로 월드 변환 후 수평 정규화.
 - 블록 밑 끼임을 줄이기 위해 메시 Bounds+캡슐 반경 바깥까지 필요한 거리만 Sweep 이동(MaxEscapeDistance 한도). 이 블록만 임시 MoveIgnore, 기존 상태 복원. 벽·바닥 콜리전 유지. 이어 LaunchCharacter(XY Override=true, Z Override=false), 쿨타임으로 중복 제한. 벽에 막혀 출구가 없거나 이탈 거리가 부족하면 완전 탈출 보장 안 됨. 멀티플레이 미검증.
-- 검증: 별도 PIE에서 실제 낙하 Hit·정지 플레이어 수평 탈출·벽 차단·밀기 설정·Freeze/Unfreeze·기존 BP_Respawn 겹침·8개 블록 반복, 56개 검사 통과. 컴파일 오류/경고 0. 결과 Saved/CodexBackups/FallingHazardBlock-20261103. 기존 레벨 자동 교체 없음.
+- 검증: 별도 PIE에서 실제 낙하 Hit·정지 플레이어 수평 탈출·벽 차단·밀기 설정·Freeze/Unfreeze·기존 BP_Respawn 겹침·8개 블록 반복, 56개 검사 통과. 컴파일 오류/경고 0. 결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/FallingHazardBlock-20261103. 기존 레벨 자동 교체 없음.
 
 ### BP_ReturnPlatform (시작점 귀환 플랫폼, BP_AvilityBlock 자식 — 로컬 추가 2026-11-02)
 
@@ -532,13 +532,13 @@ DefaultSceneRoot
 - `MoveReturnWithBlockStop(NewLocation)`가 기존 StepReturnPlatform의 SetActorLocation 한 곳을 대체한다. PressBox의 현재 위치→이번 이동 끝 위치를 회전·실제 스케일이 반영된 BoxTraceMultiForObjects로 검사한다. WorldDynamic/PhysicsBody만 검사하는 내부 ReturnBlockObjectTypes, Self 제외, BP_AvilityBlock 본체 필터를 적용하고 가장 이른 Hit.Time으로 실제 이동을 제한한다. 따라서 큰 프레임 이동도 블록을 통과하지 않는다. 접촉 후 정지 래치 설정. StepReturnPlatform 진입과 이동 직후 도착 처리에 래치 가드를 두어 정지 신호/Overlap 이후 경유지 전진을 막는다. 기존 속도 계산·부모 AvilityTick·Freeze는 유지한다.
 - **상단 0번/하단 1번 설정:** 플랫폼을 상단에 배치, MovePoint[0]=(0,0,0), [1]=(0,0,-하강거리), StartDelay=0, ReturnOnSignalOff=false, StopOnAbilityBlockContact=true, ResetBlock=false. PressBox는 실제 플랫폼 아랫면에 얇고 넓게 맞춘다(액터·컴포넌트 스케일 포함). 최초 BP_Trigger의 Targets=플랫폼/Channel0, NextLevel 비움. BP_PressurePlate의 SignalTargets=플랫폼/Channel5. 여러 유지 신호 중 마지막 신호가 해제되어야 하강한다(Required=1).
 - 선택 신호 정지 구성: BP_BlockSignalTrigger ButtonMode=ReOn, OnlyPhysicsBlocks=false, TriggerBlock=플랫폼, SignalTargets=플랫폼/Channel4. 플랫폼 본체가 이 신호 구역에 들어오면 즉시 정지. 실제 아래 블록 접촉은 위 StopOnAbilityBlockContact 옵션을 사용하면 별도 정지 구역 없이 처리한다. 4번은 펄스로 사용하고, 5번은 유지형 압력판에 연결한다.
-- 검증: 기존 경로·0/3번·신호 해제·속도 88개 + 신규 30개 직접 검사 통과. 저장본을 새 프로세스로 다시 읽어 118개 재확인, 컴파일 오류·경고 0. 실제 캐릭터 압력판 진입/이탈·중간 재입력·상단 유지·반복 접촉 정지·빠른 1프레임 관통 방지 PIE 10개, 기존 플레이어·블록 접촉 리스폰 회귀 PIE 13개 통과. 테스트용 송신 대상 setter/직접 신호 연결은 다른 BP의 메모리에만 추가하고 저장하지 않았다. 열린 Blue 액터 1,126개·플랫폼 3개·모든 Transform/기존 설정/선택·미저장 맵 상태 보존, Content/Config 해시상 BP_ReturnPlatform만 변경. 백업·결과 Saved/CodexBackups/ReturnPlatformHoldStop-20261104. 맵 설정은 자동 변경하지 않는다.
+- 검증: 기존 경로·0/3번·신호 해제·속도 88개 + 신규 30개 직접 검사 통과. 저장본을 새 프로세스로 다시 읽어 118개 재확인, 컴파일 오류·경고 0. 실제 캐릭터 압력판 진입/이탈·중간 재입력·상단 유지·반복 접촉 정지·빠른 1프레임 관통 방지 PIE 10개, 기존 플레이어·블록 접촉 리스폰 회귀 PIE 13개 통과. 테스트용 송신 대상 setter/직접 신호 연결은 다른 BP의 메모리에만 추가하고 저장하지 않았다. 열린 Blue 액터 1,126개·플랫폼 3개·모든 Transform/기존 설정/선택·미저장 맵 상태 보존, Content/Config 해시상 BP_ReturnPlatform만 변경. 백업·결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ReturnPlatformHoldStop-20261104. 맵 설정은 자동 변경하지 않는다.
 접촉 리스폰 추가(2026-11-04): 부모는 BP_AvilityBlock 그대로 유지하고, BP_PressBlock과 같은 `PressBox` BoxCollision을 루트 아래에 추가했다. 상대 위치 (0,0,-15), BoxExtent (32,32,32), 상대 스케일 (3.8,3.8,0.2), HiddenInGame, Custom QueryOnly, ObjectType LightSencer, Pawn/WorldDynamic/PhysicsBody Overlap 및 그 외 Ignore. 레벨에서 PressBox의 위치·크기를 조절한다.
 
 - 디테일 **Press**: `ResetPlayer` [I], `ResetBlock` [I], `PlayerRespawnLocation` [I] 로컬 Vector(3D 위젯 표시). 두 옵션은 기존 플랫폼 보호를 위해 기본 false. 플레이어 소환 위치 기본 (0,0,150). ResetBlock은 기존 ResetToStart를 호출하므로 Physics 블록에 적용된다.
 - 기존 EventGraph BeginPlay→Parent: BeginPlay 뒤 `InitializePressRespawn` 추가: `RespawnWorldLocation = TransformLocation(GetTransform, PlayerRespawnLocation)` → `PressRespawnReady=true`. 부모 초기화 유지. 월드 소환 위치는 시작 시 한 번 계산하여 이동 중에도 고정한다. 기존 SetMove·ReceiveTick 및 신호/속도 함수는 수정하지 않았다.
 - PressBox BeginOverlap → PressRespawnReady → OtherActor!=Self → Cast BP_AvilityBlock. 성공 시 ResetBlock이면 대상 ResetToStart, 실패 시 ResetPlayer AND OtherActor==GetPlayerCharacter(0) → Cast BP_Charactor → RespawnAt(RespawnWorldLocation). 암전·들고 있는 블록 해제·중복 방지·일시정지는 기존 캐릭터 RespawnAt 사용. PressBox는 플랫폼과 이동한다. 정상 탑승 면과 겹치지 않도록 실제 압사 면에만 배치한다.
-- 기존 경로·속도·신호 회귀 88개 및 새 초기화/설정 검사 9개, 실제 접촉 PIE 13개 통과. 백업/검증 Saved/CodexBackups/ReturnPlatformRespawn-20261104. 다른 레벨과 BP 파일 유지.
+- 기존 경로·속도·신호 회귀 88개 및 새 초기화/설정 검사 9개, 실제 접촉 PIE 13개 통과. 백업/검증 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ReturnPlatformRespawn-20261104. 다른 레벨과 BP 파일 유지.
 
 기존 능력 블록은 유지하고 별도 자식 BP에 출발·귀환 상태를 구현했다. 경로는 부모의 MovePoint/WorldPatrolPoints, 기본 속도는 MoveSpeed, 구간별 속도는 선택 설정 MovePointSpeeds를 사용한다. 메시·빛 반응은 부모 설정을 사용한다.
 
@@ -567,10 +567,10 @@ DefaultSceneRoot
 - 연결 예시: BP_Button RepeatOn / Channel 0 → 새 플랫폼, BP_BlockSignalTrigger ReOn / Channel 3 → 같은 플랫폼. 블록 리스폰은 기존 BP_Respawn으로 처리하며 신호 구역을 더 위에 배치한다.
 - 기존 0번 PressurePlate 구성: ReturnOnSignalOff=true, 발판 SignalTargets에 Target=플랫폼 / Channel=0. 밟으면 출발하고 떼면 귀환. 기존 RepeatOn + 3번 별도 복귀 구성은 옵션 false 유지(RepeatOn 재입력은 해제→활성화를 연달아 전송). 위쪽 0번으로 밟는 동안 올라가려면 새 Channel=5 구성을 사용한다.
 - 검증: 별도 임시 맵에서 실제 ReceiveBeginPlay/ReceiveTick과 버튼·트리거를 호출하는 34개 검사 통과. 프레임 이동 거리 제한, 중간/끝점 귀환, 꺾인 경로 역주행, 반복 신호 무시, 3회 왕복과 재출발, Freeze/Unfreeze, 빈/단일 경로·속도/시간 0, 변환 경로 확인. 새 프로세스 오류·경고 0. 실제 플레이어 탑승·실시간 PIE는 미실시.
-- 백업/검증: Saved/CodexBackups/ReturnPlatform-20261102. 기존 BP 및 Levels 파일은 해시 비교로 보존 확인.
-  - 구간 속도 검증(2026-11-04): 기존 직접 회귀 60개와 신규 이동 검사 28개, 출발 지연 PIE 27개와 실제 압력판 구간 속도 PIE 12개 통과. 정방향·중도/끝점 복귀·빈/짧은/0/음수 배열·독립 인스턴스·초록 Freeze·회전/스케일 경로 확인. 실제 플레이 프레임에서 120/300cm/s의 두 구간 및 역순 복귀 속도 측정. 컴파일 오류·경고 0. Blue 파일·802개 액터와 기존 플랫폼 설정, 다른 Content/Config 해시 보존. 백업/결과 Saved/CodexBackups/ReturnPlatformPointSpeeds-20261104.
-- 신호 해제 복귀 추가 검증(2026-11-03): 기존 34개 포함 직접 검사 60개, 실제 캐릭터 PressurePlate 진입/이탈 PIE 10개 통과. 컴파일 오류·경고 0. 현재 Blue 편집 상태 백업·저장 후 적용, 기존 플랫폼 배치·설정 보존. `Saved/CodexBackups/ReturnOnSignalOff-20261103`.
-- 출발 지연 검증(2026-11-04): 기존 직접 검사 60개 + 실제 PIE 27개 통과. 독립 지연, 반복 왕복마다 재적용, 지연 중 3번/옵션 켠 0번 해제로 취소, 옵션 끈 해제 유지, 중복 입력, 다중 송신자, 0/음수, Freeze/Unfreeze, 실제 PressurePlate 취소·재출발·귀환과 이동 속도 상한 확인. 컴파일 오류·경고 0. 기존 플랫폼 설정과 사용자 Blue 편집 상태 보존. 백업/결과 `Saved/CodexBackups/ReturnPlatformStartDelay-20261103`.
+- 백업/검증: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ReturnPlatform-20261102. 기존 BP 및 Levels 파일은 해시 비교로 보존 확인.
+  - 구간 속도 검증(2026-11-04): 기존 직접 회귀 60개와 신규 이동 검사 28개, 출발 지연 PIE 27개와 실제 압력판 구간 속도 PIE 12개 통과. 정방향·중도/끝점 복귀·빈/짧은/0/음수 배열·독립 인스턴스·초록 Freeze·회전/스케일 경로 확인. 실제 플레이 프레임에서 120/300cm/s의 두 구간 및 역순 복귀 속도 측정. 컴파일 오류·경고 0. Blue 파일·802개 액터와 기존 플랫폼 설정, 다른 Content/Config 해시 보존. 백업/결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ReturnPlatformPointSpeeds-20261104.
+- 신호 해제 복귀 추가 검증(2026-11-03): 기존 34개 포함 직접 검사 60개, 실제 캐릭터 PressurePlate 진입/이탈 PIE 10개 통과. 컴파일 오류·경고 0. 현재 Blue 편집 상태 백업·저장 후 적용, 기존 플랫폼 배치·설정 보존. `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ReturnOnSignalOff-20261103`.
+- 출발 지연 검증(2026-11-04): 기존 직접 검사 60개 + 실제 PIE 27개 통과. 독립 지연, 반복 왕복마다 재적용, 지연 중 3번/옵션 켠 0번 해제로 취소, 옵션 끈 해제 유지, 중복 입력, 다중 송신자, 0/음수, Freeze/Unfreeze, 실제 PressurePlate 취소·재출발·귀환과 이동 속도 상한 확인. 컴파일 오류·경고 0. 기존 플랫폼 설정과 사용자 Blue 편집 상태 보존. 백업/결과 `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ReturnPlatformStartDelay-20261103`.
 
 ### BP_GreenGroupStop (초록빛 그룹 정지, 2026-11-01)
 사용자가 만든 BP_AvilityBlock 복제본을 완성한 로컬 BP. 부모는 BP_Activate이며 BP_AvilityBlock의 자식은 아니다. 기존 빛 반응·Freeze/Unfreeze 로직을 유지한다.
@@ -846,7 +846,7 @@ CapsuleComponent (루트, Character 기본)
 | 2026-11-10 | BP_Turret 부채꼴 판정(스크립트): 변수 DetectAngle[I] 추가(기본 90 → 사용자 요청 150), 순수 함수 CanTargetPlayer(→Result) = IsValid(PlayerCharacter) 아니면 false, 맞으면 TurretOn AND GetDistanceTo ≤ AttackRange AND Dot(Normal2D(플레이어−터렛), Normal2D(GetActorForwardVector)) ≥ DegCos(DetectAngle/2). Tick Branch 조건 = CanTargetPlayer, TryAim = TurretOn AND NOT Aiming AND CanTargetPlayer. 사용자가 넣은 Tick 앞 Is Valid 매크로 유지. 컴파일 오류·경고 0 |
 | 2026-11-10 | 총알 속도 터렛별(스크립트): BP_LaserBolt Speed(Expose on Spawn, 3000) → BeginPlay IgnoreActorWhenMoving 뒤 ProjectileMovement.SetVelocityInLocalSpace((Speed,0,0)), Max Speed 0. BP_Turret BulletSpeed[I] 3000 → SpawnActor BP_LaserBolt.Speed. 컴파일 오류·경고 0 |
 | 2026-11-10 | BP_Turret 충전 방식(스크립트): 타이머 삭제, TryAim → Fire(발사만). Tick이 쿨다운 감소 → 보이면 ChargeElapsed 누적 → AimTime 도달 시 Cooldown=FireInterval·Fire, 안 보이면 0으로. 예고 선 길이·중점·굵기를 Alpha(충전 비율)로 계산해 총구에서 서서히 늘어나며 0.08→0.02로 가늘어짐. 기본값 AttackRange 2500·AimTime 2.5·FireInterval 1.5·BulletSpeed 20000. 컴파일 오류·경고 0 |
-| 2026-11-10 | BP_Turret 예고 선 굵기 방식(사용자 수정, 그래프 확인): 길이·중점은 항상 플레이어까지 전체(중점 곱 A=1, 길이 곱 B=1), 굵기만 Lerp(0.01→0.04, 충전 비율). 다음 안내: 조준선이 벽·물체에 막히게 — Head 회전 뒤 LineTraceForObjects(총구→플레이어, WorldStatic·WorldDynamic·PhysicsBody, Ignore Self) → Select(맞으면 Hit Location, 아니면 플레이어 위치) → 선 Subtract의 A. **스크립트로 적용**(백업 Saved/CodexBackups/TurretLineBlock-20261110), 재로딩 컴파일 오류·경고 0, 플레이 테스트 전. 충전·발사는 그대로 |
+| 2026-11-10 | BP_Turret 예고 선 굵기 방식(사용자 수정, 그래프 확인): 길이·중점은 항상 플레이어까지 전체(중점 곱 A=1, 길이 곱 B=1), 굵기만 Lerp(0.01→0.04, 충전 비율). 다음 안내: 조준선이 벽·물체에 막히게 — Head 회전 뒤 LineTraceForObjects(총구→플레이어, WorldStatic·WorldDynamic·PhysicsBody, Ignore Self) → Select(맞으면 Hit Location, 아니면 플레이어 위치) → 선 Subtract의 A. **스크립트로 적용**(백업 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/TurretLineBlock-20261110), 재로딩 컴파일 오류·경고 0, 플레이 테스트 전. 충전·발사는 그대로 |
 | 2026-11-10 | **사용자 테스트 통과**: 작업 42 음성·자막(BP_VoiceTrigger·대기열·HUD 자막), 작업 43 터렛(부채꼴·추적 예고 선·충전 발사·0번 끄기·BulletSpeed), 리스폰 0.3초 멈춤 + 암전 중 입력만 막기 |
 | 2026-11-09 | 작업 43 결정(투사체·예고 선·0번 신호 on/off) + 43-1 안내: 새 BP_LaserBolt(Sphere Hit, SM_Laser, ProjectileMovement, RespawnLocation Expose on Spawn, 플레이어 겹침 → RespawnAt → Destroy, 멈춤 → Destroy). 미확인 |
 | 2026-11-09 | 작업 42 음성·자막: S_VoiceLine(Sound·Subtitle·Duration)+DT_Voice(Content/Data), WBP_HUD Text_Subtitle + ShowSubtitle/HideSubtitle 안내(42-2). 이후 BP_PlayerController 대기열·BP_VoiceTrigger 예정. 미확인 |
@@ -962,7 +962,7 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 
 ### 2026-11-04 팀원 환경 조명 업데이트 로컬 적용
 - PR #13(18aec1b) 이후 a4c7332의 신규 환경 조명 BP 4종과 Green/Tutorial+Red의 저장 맵·검증 도구를 선택 반영. 두 맵의 적용 전 로컬 파일이 PR 기준과 같음을 확인했다. Blue는 로컬 저장본을 유지하고 기존 BluePrint 파일 41개 및 Config·다른 맵의 해시 일치를 확인했다. 오늘 추가한 개폐·복귀·출발 지연과 광원 이동 동작 보존.
-- Tools/Verify-EnvironmentLights.py의 저장 조명 264개·원본 배치 서명 검사와 두 맵 PPV 최종값 확인 통과. 새 BP 4종과 기존 BP_Hatch/BP_ReturnPlatform/BP_BlinkLight 컴파일 오류·경고 0. Blue 802개 액터 로딩 확인, 파일 저장 없이 검사. 문서 3개는 로컬 변경과 병합. 백업/결과 Saved/CodexBackups/EnvironmentUpdate-20261104. 이번 작업에서 실제 플레이/FPS 측정·커밋·푸시는 하지 않았다.
+- Tools/Verify-EnvironmentLights.py의 저장 조명 264개·원본 배치 서명 검사와 두 맵 PPV 최종값 확인 통과. 새 BP 4종과 기존 BP_Hatch/BP_ReturnPlatform/BP_BlinkLight 컴파일 오류·경고 0. Blue 802개 액터 로딩 확인, 파일 저장 없이 검사. 문서 3개는 로컬 변경과 병합. 백업/결과 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/EnvironmentUpdate-20261104. 이번 작업에서 실제 플레이/FPS 측정·커밋·푸시는 하지 않았다.
 | 2026-11-06 | 사용자: 리셋 버튼(작업 29)·플레이 화면 HUD(작업 32) 동작 확인 |
 | 2026-11-06 | 작업 18 필터 색별 유리 머티리얼: 사용자 구현 완료(어느 BP에 어떤 방식으로 넣었는지는 미기록 — 그래프 받으면 구조 절에 추가) |
 | 2026-11-06 | 작업 33 점프 쿨타임·예약 그래프 확인(테스트 전): 변수 CanJumpAgain·JumpCooldown 추가, 기존 IsJump/clear_Jump를 예약 표시로 재사용 |
@@ -1009,7 +1009,7 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 | 2026-11-14 | BP_InfoScreen 충돌: Query Only라 Physics 능력 블록이 통과 → ScreenMesh Collision Enabled = Query and Physics, PhysicsBody·Pawn Block 안내(사용자 적용 여부 미확인) |
 | 2026-11-14 | 앉기 카메라 분석: Camera는 SpringArm(Location Z 50, Target Arm Length 20) 끝, Crouched Half Height 30이라 앉으면 눈(80cm+)이 캡슐 머리끝(60cm)보다 위 → 틈 속이 보임. 조건 Crouched Half Height ≥ SpringArm Z + 10(Arm Length 0 기준). 값 미확정. 들기 위치는 HeldDistance(가까이)·HeldDownOffset(위로) 값으로 조절 안내 |
 | 2026-11-18 | BP_Charactor 들기/놓기 손전등 상태 유지(사용자 구현, 그래프 확인): 새 변수 WasLightOn·StuckTime·MaxHoldGap·StuckDelay. GrabBlock = GrabComponent → Branch(IsLightOn) T: TurnOff → Set WasLightOn(IsLightOn) → Pawn Ignore → Set HeldBlock → SM_Flashlight·FilterMesh 숨김 → StuckTime 0. DropBlock = Pawn Block → Release → HeldBlock 비움 → Set IsLightOn(WasLightOn) → Branch(WasLightOn) T: PlaySound2D(FlashLight) → SpotLight Visibility(IsLightOn) → SM_Flashlight 보이기 → FilterMesh 보이기(NOT 흰색). 안내: GrabBlock의 Set WasLightOn을 TurnOff 앞으로 옮겨야 켜진 상태가 저장됨(미확인). 블록 걸림 자동 놓기(Tick: Distance(들기 목표, HeldBlock.StaticMesh 위치) > MaxHoldGap 이 StuckDelay 동안 → DropBlock) 안내, Tick 구현 미확인 |
-| 2026-11-18 | 팀원 PR #24 받은 뒤 BP_Charactor 노드 위치만 스크립트로 정리: 기존 노드 438개는 b555132 때 사용자 위치로 복원, 팀원 추가 노드는 연결 노드 옆으로 배치. 연결 변경 없음(506개 비교), 백업 Saved/CodexBackups/CharLayout-20261118 |
+| 2026-11-18 | 팀원 PR #24 받은 뒤 BP_Charactor 노드 위치만 스크립트로 정리: 기존 노드 438개는 b555132 때 사용자 위치로 복원, 팀원 추가 노드는 연결 노드 옆으로 배치. 연결 변경 없음(506개 비교), 백업 C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/CharLayout-20261118 |
 | 2026-11-18 | BP_AvilityBlock AvilityStart: 초록·보라·노랑·하늘 소리 제거(사용자). Red·Blue 앞 Play Sound at Location 2개 남음(둘 다 Blue 소리, 위치 Get Actor Location) → Red1·StaticMesh 위치·SA_SFX 안내, Switch(Move) PatrolOnce 핀 비어 있음 안내. 미확인 |
 | 2026-11-18 | BP_Respawn(사용자): Area 줄무늬 메시와 Construction Script(Set Visibility(VisibleArea), DMI Tiling) 삭제. 팀원 PR #24의 Cast To BP_FallingHazardBlock → Branch(ResetBlock) → RestartFromStart 분기 삭제(BP_AvilityBlock 캐스트가 먼저 성공하므로 도달 불가였음). 현재 흐름 = Overlap → Cast BP_AvilityBlock → ResetBlock → ResetToStart / 실패 → Player AND ResetPlayer → RespawnAt(RespawnWorldLocation) |
 | 2026-11-30 | DT_Voice: 음성 29개(/Game/Audio/Voice/<대사 ID>, Qwen3-TTS A_flat_lead_t4 복제, 24kHz, 문장 단위 생성 후 이어 붙임)를 각 행 Sound에 연결. Subtitle·Duration(-1) 유지 → PlayNextVoice가 Sound 있음 분기에서 소리 길이를 자막 시간으로 사용. Test1/Test2 행 그대로. 그래프 변경 없음. 게임 안 재생 테스트 전 |
@@ -1027,7 +1027,7 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 - On first sensor charge completion, `SendActivate` sets inherited `CanGrab` and `CanGrab2` to false before dispatching target signals, even with no targets.
 - Signal deactivation does not restore grab. With the option disabled, existing grab configuration is preserved.
 - Saved BP compile: zero errors/warnings. Editor transient actor checks: 12 passed (on/off, pre/post activation, deactivation, repeat activation, existing CanGrab=false).
-- Backup and verification: `Saved/CodexBackups/BP_LightSensorBlock-before-grab-lock.uasset`, `sensor-grab-lock-build.json`, `sensor-grab-lock-test.json`.
+- Backup and verification: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BP_LightSensorBlock-before-grab-lock.uasset`, `sensor-grab-lock-build.json`, `sensor-grab-lock-test.json`.
 
 ### BP_SquareLight - Signal Blink (2026-11-24)
 - Instance-editable `Signal Blink`: `EnableSignalBlink` (false), `BlinkSignalChannel` (2), `BlinkColor` (red), `BlinkOnTime` (1 s), `BlinkOffTime` (1 s).
@@ -1035,7 +1035,7 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 - Channel 1 has absolute priority: stop blinking and display steady green. If green is released while the start signal remains, restart a full ON phase. Choosing start channel 1 cannot override green.
 - Actor Tick runs only during blinking. Each duration is clamped to 0.01 s; modulo cycle time handles large frame deltas. Tube element 1 uses a private dynamic material while ON and glass_noise while OFF; shared material assets remain unchanged.
 - Compile: zero errors/warnings. 25 transient editor actor checks passed through actual Activate/Deactivate/ReceiveTick calls, covering color, timing, green interruption, restart, threshold counts, invalid times and legacy behavior. Interactive PIE not run.
-- Backup: `Saved/CodexBackups/BP_SquareLight-before-signal-blink.uasset`; verification: `square-signal-blink-build.json`, `square-signal-blink-test.json`.
+- Backup: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BP_SquareLight-before-signal-blink.uasset`; verification: `square-signal-blink-build.json`, `square-signal-blink-test.json`.
 
 ### BP_SignalDelay - delayed signal relay (2026-11-24)
 - New `/Game/BluePrint/BP_SignalDelay`, parent BP_Activate / BPI_Activatable.
@@ -1044,14 +1044,14 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 - Queue both activation and deactivation transitions. Fixed nonnegative delay preserves pulse order and duration; rapid transitions do not overwrite pending deliveries. Zero/negative delay sends immediately. FIFO also preserves order if DelayTime changes while deliveries are pending.
 - Target and output channel are captured at enqueue time. Invalid, unsupported, destroyed targets and direct self-targets are ignored. Tick only while queue nonempty; signals queued before BeginPlay remain enabled.
 - Compile: zero errors/warnings. 29 transient editor actor checks passed with Activate/Deactivate/ReceiveTick, including delays, pulses, threshold counts, relay chaining, channel remapping/pass-through, invalid receivers, and BP_SquareLight blink start/stop integration. Interactive PIE not run.
-- Build and verification: `Saved/CodexBackups/build_signal_delay.py`, `signal-delay-build.json`, `test_signal_delay.py`, `signal-delay-test.json`.
+- Build and verification: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/build_signal_delay.py`, `signal-delay-build.json`, `test_signal_delay.py`, `signal-delay-test.json`.
 
 ### BP_SignalLaser / BP_MovingRestartLaser - editable Box extent (2026-11-24)
 - Added instance `Laser Collision > AutoSizeLaserBox` (default true to preserve existing level layouts). ConfigureLaserGeometry writes SetBoxExtent only when this option is true.
 - To edit manually: select actor self, disable Auto Size Laser Box, then select Box and edit Shape > Box Extent X/Y/Z. Construction and runtime geometry refresh preserve the manual extent. Re-enable the option to derive collision from LaserLength / LaserHalfWidth / LaserHalfHeight again.
 - LaserLength continues to control visible beam endpoints independently of manual collision extent. Parent BP_SignalLaser change is inherited by BP_MovingRestartLaser; no map configuration is migrated or saved automatically.
 - Compile: zero errors/warnings for parent and moving child. 18 transient editor actor checks passed for automatic defaults, enlargement, reduction, construction refresh, beam length, movement and restoring automatic mode. Interactive PIE not run.
-- Backup: `Saved/CodexBackups/BP_SignalLaser-before-editable-box.uasset`; results: `laser-box-edit-build.json`, `laser-box-edit-test.json`.
+- Backup: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/BP_SignalLaser-before-editable-box.uasset`; results: `laser-box-edit-build.json`, `laser-box-edit-test.json`.
 
 ### BP_Ceiling_Light_High_Signal - signal ceiling lamp (2026-11-24)
 - New child of BP_Ceiling_Light_High with BPI_Activatable. Parent asset is unchanged.
@@ -1060,36 +1060,36 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 - Child native mesh component is Movable to permit runtime mesh changes. Parent component mobility and inherited DownLight intensity, cone angles, range and transform remain unchanged. No per-frame work is required.
 - Wire BP_Trigger/Button/SignalDelay Target to this actor with Channel=OnSignalChannel. Startup initialization preserves signals received before BeginPlay.
 - Compile: zero errors/warnings. 24 transient editor actor checks passed for inheritance, interface, initial mesh/light, matching/custom signals, pulse retention, parent settings and real interface delivery from BP_SignalDelay. Interactive PIE not run.
-- Verification: `Saved/CodexBackups/signal-ceiling-build.json`, `signal-ceiling-test.json`.
+- Verification: `C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/signal-ceiling-build.json`, `signal-ceiling-test.json`.
 
 ### BP_Ceiling_Light_Signal - rename / floor-lamp brightness (2026-11-25)
 - Renamed BP_Ceiling_Light_High_Signal to BP_Ceiling_Light_Signal. Keep the redirector at the old path so existing saved maps and BP references resolve safely. Parent remains BP_Ceiling_Light_High.
 - Added editable Ceiling Signal > SignalLightIntensity, default 80 lm, matching BP_Floor_Plain_Light's PanelLight intensity and units (was 600 lm). ApplyCeilingSignalState sets DownLight intensity in construction and on activation; existing mesh swap and latched signal behavior stay intact.
 - Current loaded level: 84 placed lamps keep transforms, OnSignalChannel and actor tags, and all now apply 80 lm. Parent and reference floor BP assets are unchanged. Maps were not auto-saved.
 - Renamed BP compiles with zero errors/warnings; six targeted checks passed for initial state, signal mesh swap, 80 lm, pulse retention and old path class resolution.
-- Results: Saved/CodexBackups/ceiling-brightness-rename-result.json and renamed-ceiling-light-verify.json. Backup: BP_Ceiling_Light_High_Signal-before-brightness-rename.uasset.
+- Results: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ceiling-brightness-rename-result.json and renamed-ceiling-light-verify.json. Backup: BP_Ceiling_Light_High_Signal-before-brightness-rename.uasset.
 
 ### BP_SignalLaser family - BP_Laser10 mesh appearance (2026-11-25)
-- Backed up 7 source files with SHA-256 verification before editing: Saved/CodexBackups/SignalLaserMesh-20261125-152411/manifest.json. Copies include BP_SignalLaser, BP_MovingRestartLaser, BP_Laser10, SM_Laser, M_Laser, NS_SignalLaser and this structure document.
+- Backed up 7 source files with SHA-256 verification before editing: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/SignalLaserMesh-20261125-152411/manifest.json. Copies include BP_SignalLaser, BP_MovingRestartLaser, BP_Laser10, SM_Laser, M_Laser, NS_SignalLaser and this structure document.
 - BP_SignalLaser now has collision-free LaserBeamMesh / ReverseLaserBeamMesh components using BP_Laser10's /Game/Code/Input/SM_Laser and M_Laser. BP_MovingRestartLaser inherits both. The source BP/assets and original Niagara effect are unchanged.
 - Laser Appearance > UseLaserMesh defaults true. Disable it to restore the original Niagara appearance. LaserMeshRadius defaults 1 cm (2 cm diameter, same as BP_Laser10's constructed beam); it controls visible thickness independently of the existing hazard Box.
 - Mesh segments follow existing LaserForwardEnd/LaserReverseEnd trace results, including single-ended shadowing and two-ended clipping. Transform from centered native-Z mesh (200 cm length / 100 cm diameter) to each world segment; update on movement, rotation, scale, power changes and blocker motion. Hide zero-length beams. Niagara components pause and hide in mesh mode.
 - Existing signals, delays, respawn/restart routing, movement and manual Box editing are preserved. No new visual collision is added.
 - Compile: zero errors/warnings for both BPs. 36 transient editor actor checks passed for exact mesh/material, start OFF, signals ON/OFF, geometry, transformed/moving actors, legacy fallback, one/two-sided blockers and custom collision Box. Interactive PIE/restart not rerun for this visual-only change.
 - Current 40 placed lasers retain transforms (tolerance 1e-6), extents and power/occlusion/geometry settings. Original mesh/material/Niagara asset hashes match backup. Maps were not auto-saved.
-- Results: Saved/CodexBackups/signal-laser-mesh-build.json and signal-laser-mesh-test.json; placement snapshots are inside the backup directory.
+- Results: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/signal-laser-mesh-build.json and signal-laser-mesh-test.json; placement snapshots are inside the backup directory.
 
 ### BP_AvilityBlock - stage 1 Grab override (2026-11-25)
 - Details > Size Stages > Grab: Override Stage 1 Grab (default false), Can Grab At Size Stage 1 (default true).
 - With override enabled at SizeStage=1, the latter option allows or denies Grab independently of CanGrab/CanGrab2. Physics movement mode is still required. Grab is denied while SizeMotion is active.
 - Stage 2/3 and disabled override retain the original CanInteract result. This query does not alter CanGrab or CanGrab2.
 - Parent BP_AvilityBlock saved; BP_LightBlock is a redirector to that parent. Descendants inherit the settings.
-- Backup: Saved/CodexBackups/Stage1Grab-20261125-154356. Compile checks passed for 13 asset paths (including redirector). 125 editor actor checks passed, including production shrink/return transitions and descendant permissions. No full player PIE Grab test was run.
+- Backup: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/Stage1Grab-20261125-154356. Compile checks passed for 13 asset paths (including redirector). 125 editor actor checks passed, including production shrink/return transitions and descendant permissions. No full player PIE Grab test was run.
 
 ### BP_Ceiling_Light_Signal - runtime mobility fix (2026-11-25)
 - Level_Main_3 had 15 signal lamps with per-instance Static mobility, preventing SetStaticMesh during PIE.
 - ApplyCeilingSignalState now calls SetMobility(Movable) before either mesh swap, covering construction, BeginPlay and activation. Saved the Blueprint only; no map save required.
-- Backup: Saved/CodexBackups/CeilingMobility-20261125-201636.
+- Backup: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/CeilingMobility-20261125-201636.
 - Actual Level_Main_3 PIE verification passed 61 checks across all 15 reported actors: Movable, initial plain mesh/unlit, ignored wrong channel, accepted channel switches to light mesh and enables light. No SetStaticMesh/Mobility warnings in the verification run. The Python test emitted an unrelated deprecated API warning.
 
 ### BP_SignalDeactivateRelay (2026-11-25)
@@ -1108,12 +1108,12 @@ BP가 아닌 표준 PostProcessVolume. Tutorial+Red·Green의 기존 임시 볼�
 - Input release below ChannelRequired stops both timers and releases only the current ON contribution. Duplicate input does not restart the phase or duplicate output. Multiple incoming contributions must all release before stopping at the default threshold.
 - Each ON phase snapshots recipients so the corresponding OFF reaches the same actor/channel even if editable target rows change. Invalid/null/self/unsupported receivers are ignored.
 - Compatible with BP_TagSignalRelay and BP_SignalDeactivateRelay. A one-shot BP_Trigger starts ongoing repetition; use DeactivateRelay on the pulse relay InputChannel to stop it later. Receiver behavior still determines whether Deactivate visibly turns it off.
-- Compiled without errors/warnings. Actual PIE tests passed: immediate ON, timed ON/OFF cycles, direct and tagged recipients in sync, no output count accumulation, duplicate inputs, stop during either phase, canceled timers and restart. Log/test: Saved/CodexBackups/signal-pulse-relay-pie-test.json. Existing map edits were not saved.
+- Compiled without errors/warnings. Actual PIE tests passed: immediate ON, timed ON/OFF cycles, direct and tagged recipients in sync, no output count accumulation, duplicate inputs, stop during either phase, canceled timers and restart. Log/test: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/signal-pulse-relay-pie-test.json. Existing map edits were not saved.
 
 ### BP_Ceiling_Light_Signal - native mesh/light blinking (2026-11-25)
 - Details > Ceiling Blink: EnableSignalBlink (default false), BlinkOnTime=1 second, BlinkOffTime=1 second. Durations clamp to 0.01 seconds.
 - Matching Activate(OnSignalChannel) starts immediately with the lit mesh and light ON, then native timers alternate SM_Floor_Plain_Light/light ON and SM_Floor_Plain/light OFF. PulseRelay is not needed. Duplicate Activate does not restart phase.
 - Matching Deactivate stops an active blink, clears both timers and restores the plain mesh/light OFF. A later Activate restarts. Wrong channels are ignored.
 - Disabled mode preserves the original latch behavior: one activation stays lit and Deactivate is ignored. Existing placed lamps are unchanged unless the option is enabled.
-- Original mobility safeguard remains before mesh swaps. Backup: Saved/CodexBackups/CeilingSignalBlink-20261125-211622.
-- Compile errors/warnings: 0. Actual PIE checks passed for timed mesh/light synchronization, custom channel, stop during ON/OFF, restart, canceled timers, brightness 80 and legacy mode. Test: Saved/CodexBackups/ceiling-signal-blink-pie-test.json. No maps saved.
+- Original mobility safeguard remains before mesh swaps. Backup: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/CeilingSignalBlink-20261125-211622.
+- Compile errors/warnings: 0. Actual PIE checks passed for timed mesh/light synchronization, custom channel, stop during ON/OFF, restart, canceled timers, brightness 80 and legacy mode. Test: C:/lightgame_ai/Work/GaesinLight-이전작업/CodexBackups/ceiling-signal-blink-pie-test.json. No maps saved.
