@@ -3,6 +3,25 @@
 ## 작업 파일 위치 규칙 (2026-11-30 사용자 지시)
 - AI가 만드는 작업 파일(스크립트·백업·검증 결과·생성 소리·공유 압축)은 `C:/lightgame` 안에 두지 않고 `C:/lightgame_ai`에 둔다. 프로젝트 작업 기록은 `C:/lightgame_ai/Work/GaesinLight-<날짜>/`, 공유 압축은 `C:/lightgame_ai/공유_<날짜>/`, 소리 도구는 `C:/lightgame_ai/Tools/GameAudio`. 프로젝트 안에는 실제 게임 에셋과 문서(CLAUDE.md·AGENTS.md·BP_STRUCTURE.md·가이드)만. 이전 AI(Codex 등)가 Saved에 남긴 작업 폴더 13개도 같은 날 `C:/lightgame_ai/Work/GaesinLight-이전작업/`으로 옮김(문서 경로 갱신, Saved/MaterialStats는 엔진 출력이라 유지).
 
+## 2026-12-03 물리 블록 잠들기 끔(보라 관통 낙하 패키징 실패 수정)
+- 증상(사용자, Shipping): Level_Main_1 시작 구역에서 보라로 BP_AvilityBlock3(Fixed)을 통과시키면 위 BP_AvilityBlock5(Physics)가 떨어져 압력판을 눌러야 하는데 안 떨어짐. 에디터 PIE에서는 정상.
+- 근본 원인: Chaos가 멈춘 물리 바디를 재움. 받침의 충돌 응답을 Ignore로 바꾸거나 크기·위치를 바꾸는 변화는 위에 잠든 블록을 깨우지 않음. 보라만 `WakeBlocksAbovePurple`로 수동 깨우기를 했는데, 이 함수가 `GetComponentByClass(StaticMeshComponent)`로 메시를 골라 블록5에서는 첫 컴포넌트인 빈 `SM_Floor_Plain_Light`(메시 None, NoCollision)를 깨움. PIE는 컴포넌트 순서가 달라 우연히 성공.
+- 패키징 확인: 진단 Development 패키지(5초 후 보라 자동 발동+상태 로그)에서 보라 블록 ACTIVE·PhysicsBody Ignore인데 블록5는 z=570·속도 0 유지 → 9초에 강제 WakeAllRigidBodies 하자 즉시 낙하(z=95.6 압력판 위).
+- 수정(BP_AvilityBlock): ① 템플릿 `StaticMesh` BodyInstance Sleep Family = Custom, Custom Sleep Threshold Multiplier = 0 → 물리 블록이 잠들지 않음(모든 레벨·자식 BP 배치가 그대로 물려받음, 덮어쓴 인스턴스 0). ② 새 순수 함수 `GetPhysicsMesh`(StaticMesh 반환), `WakeBlocksAbovePurple`·`PullNearbyPhysicsBlocks`의 GetComponentByClass를 이 함수 호출로 교체(연결 대상 동일).
+- 검증: PIE 보라 직접·손전등 모두 낙하+압력판 ON, 15초 뒤에도 블록 awake. 파랑 당기기(2초 대기) 수정 전과 같음(이동 68, 최고 속도 921). 진단 패키지 2회 실행 모두 보라 발동 1초 내 낙하. 백업·스크립트 `C:/lightgame_ai/Work/GaesinLight-20261203/SleepFix`, `PurpleCheck`.
+- 별개(미해결, 사용자 '나중에'): 파랑 '가끔 약하게 당겨짐' 원인 = BlockPull이 AddImpulse 한 번이라 블록이 중간에 착지한 뒤 바닥을 미끄러져 오는데, 150cm 바닥 타일 이음매(Blue는 타일 높이도 제각각)에 상자 모서리가 걸려 튕김·감속이 매번 다름. Main_1 BP_AvilityBlock2(플레이어보다 높은 곳): 거의 수평 출발(위 속도 19) → 0.027초 이음매에 걸려 튕김 방향이 (404,345)~(713,182)로 갈림, 낮게 튀면 앞 SM_Pillar_Slim·SM_Wall_Light_Straight·SM_BarStand에 막혀 멈춤(8회 중 5회). Blue BP_AvilityBlock3: 4.5·8·15m 정상, 25m는 착지 후 미끄러지다 2.3m 못 미침. 잠든 블록(수정 전 BP 30초)도 결과 같음 → 잠들기 무관. 수정안(보류): 거리로 비행 속도·높이를 계산해 플레이어 앞에 착지시키는 궤도 방식. 측정 `C:/lightgame_ai/Work/GaesinLight-20261203/BlueCheck`.
+
+## 2026-12-03 친구 병합본 Shipping 패키지
+- 친구 맵 병합(아래) 상태 그대로 Shipping 패키징 → `C:/lightgame_ai/Packaged/SPECTRUM_1.0.0_20261203/Windows`(695MB). 이전 `SPECTRUM_1.0.0`은 남겨 둠. 사전 확인: 시작 맵 MainManu·GlobalDefaultGameMode BP_RealGameMode, UserEngine.ini에 GameDefaultMap 없음. 결과: 전체 쿠킹 794개, 오류 0, 경고는 주석 노드 NodeGuid 누락(BP_SignalDelay·BP_SignalLaser·BP_SquareLight·BP_TagSignalRelay·BP_SlopeAvilityBlock, 무해). 실행 확인: SPECTRUM 창이 뜨고 40초간 정상 실행·충돌 기록 없음. 메뉴 화면·플레이는 사용자 확인 전(자동 화면 캡처는 사용자 작업 화면이 찍혀 중단). 기록 `C:/lightgame_ai/Work/GaesinLight-20261203/Packaging/package.log`.
+
+## 2026-12-03 친구 맵 수정 병합(테스트 게임 모드 되돌림)
+- 받은 압축 `GaesinLight (1).zip`(친구 작업 2026-12-01, 기준 커밋 83a1b0e = 우리 최신. 친구 Saved/CodexBackups의 BP 백업이 우리 파일과 일치해 기준 확인). 친구 변경: BP_AvilityBlock·BP_Charactor·BP_FallingHazardBlock·BP_LightSensorBlock·DT_Dex·WBP_HUD 수정, 새 BP_MovingRestartBox, 레벨 Blue·Green·Level_Main_1~3(Main_2 대폭 확장: 액터 +1501/-41, 음악 신호는 유지되고 Music_Chase_Stop 위치만 이동), AGENTS.md·BP_STRUCTURE.md 추가분, Docs 4개, Tools(HazardRecovery·MassAwareGrab·InteractionText 스크립트). 우리 쪽은 기준 이후 바뀐 것 없음 → 친구 파일을 그대로 반영. CLAUDE.md는 우리 최신 유지. 친구의 Content/Developers/CodexBackups(BP 백업 13개)는 프로젝트에 안 넣음.
+- 테스트 설정 되돌림(사용자 지시 "지금처럼"): Level_Main_1·Level_Main_2의 World Settings GameMode가 BP_TestGameMode → BP_RealGameMode로 복구. 나머지 레벨은 원래 Real.
+- 검증: 병합본 T3D가 친구 레벨과 게임 모드 2곳만 다름(그 외는 LightingGuid·-0 회전 재저장 잡음). PIE 5개 레벨 모두 BP_RealGameMode + 배치 BP_Charactor, 블루프린트 오류 0. 백업·비교 자료 `C:/lightgame_ai/Work/GaesinLight-20261203/FriendMerge`(backup_mine = 병합 전 내 파일 14개). 레벨은 깃 미커밋 규칙 그대로. 커밋 없음.
+
+## 2026-11-30 시작 대사(TR_START_01) 위치 수정
+- 사용자 질문 "연구소에 온 것을 환영합니다 대사 있지 않았나?" → 연결은 돼 있으나 Tutorial+Red의 Voice_TR_START_01이 쓰지 않는 PlayerStart 옆 z=3150에 있어서 새 게임 시작 위치(-230,80,100 — 본 게임 모드가 플레이어를 체크포인트 위치로 옮김)와 안 겹쳐 재생 안 됨. 구역을 (-230,80,120), Box 150x200x150으로 옮김 → PIE에서 시작 즉시 TR_START_01 → __2 재생 확인. 레벨 백업 `C:/lightgame_ai/Work/GaesinLight-20261130/SoundWork-20261130/backup_levels`. 패키지·Levels.zip·전체 압축 다시 만듦(레벨은 깃 미커밋).
+
 ## 2026-11-30 패키징 설정·시험 패키징
 - 설정: DefaultEngine GlobalDefaultGameMode 없는 /Game/FirstPerson → BP_RealGameMode. DefaultGame에 ProjectDisplayedTitle "SPECTRUM", ProjectVersion 1.0.0, Description, ProjectPackagingSettings(Shipping·ForDistribution·IncludePrerequisites·Pak·IoStore, MapsToCook 9개: MainManu·Tutorial+Red·Green·Blue·Level_Main_1~3·Level_Ending_1·2 — 테스트 맵 제외). 회사·저작권 비움(사용자 미지정). 리디렉터 정리는 레벨 재저장이 필요해 안 함. 설정 백업 `C:/lightgame_ai/Work/GaesinLight-20261130/Packaging`.
 - 버그 발견·수정: 패키지가 메뉴를 건너뛰고 Tutorial+Red로 시작 → 원인 `Config/UserEngine.ini`(".git/info/exclude"로 제외된 로컬 파일, "CJS preview" 메모)의 `GameDefaultMap=Tutorial+Red`가 DefaultEngine의 MainManu를 덮어씀. 그 줄만 삭제(EditorStartupMap 줄은 유지, 백업 UserEngine.ini.bak). 교훈: 패키징 전 Config/User*.ini 확인.
@@ -409,6 +428,7 @@ RGB 손전등 퍼즐 게임. UE 5.8. 새 세션 시작 시 먼저 읽고 시작�
   - `P_Collision`: 프로필 이름 저장 → Physics면 Pawn/WorldDynamic/PhysicsBody Ignore(WorldStatic은 유지해서 바닥 안 뚫게), 아니면 WorldStatic까지 Ignore. `P_CollisionReset`: 저장한 프로필로 복구. Visibility 채널은 절대 안 건드림.
   - SafeReset(EventGraph Custom Event): AvilityEnd 보라 경로는 `Set PurpleResetPending(true) → SafeReset`. SafeReset은 `PurpleResetPending` 확인 → `BoxOverlapActors`(Bounds×0.9, Pawn만, 자신 제외) → 겹치면 Delay 0.2 후 재호출, 비면 `PurpleResetPending=false → P_CollisionReset → P_Reset`. AvilityStart 보라 경로 맨 앞에서 `PurpleResetPending=false`(대기 취소).
   - 보라 Physics 블록을 떨어뜨릴 바닥은 일반 Static Mesh(WorldStatic)가 아니라 BP_AvilityBlock(UserStaticMesh, Fixed)으로 깔아야 함 — WorldStatic은 유지, 블록끼리는 Ignore라서.
+  - 물리 블록은 잠들지 않게 설정(StaticMesh Sleep Family Custom, 임계 배수 0, 2026-12-03). 잠든 블록은 받침 충돌이 사라져도 안 떨어짐. 다른 블록의 메시는 `GetComponentByClass`가 아니라 `GetPhysicsMesh`로 얻을 것(빈 `SM_Floor_Plain_Light`가 먼저 잡힐 수 있음).
   - Object Types를 Pawn만 두는 이유: 블록끼리 겹치면 서로를 기다려 무한 유지(교착)됨. 블록끼리는 메시 Physics의 Max Depenetration Velocity 100으로 천천히 분리.
   - 블록 안에서는 손전등 레이가 블록을 못 맞힘(콜리전 내부 시작) → 통과 중 HoldRemain이 끝날 수 있음 → SafeReset이 이를 커버.
 
