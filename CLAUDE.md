@@ -3,6 +3,10 @@
 ## 작업 파일 위치 규칙 (2026-11-30 사용자 지시)
 - AI가 만드는 작업 파일(스크립트·백업·검증 결과·생성 소리·공유 압축)은 `C:/lightgame` 안에 두지 않고 `C:/lightgame_ai`에 둔다. 프로젝트 작업 기록은 `C:/lightgame_ai/Work/GaesinLight-<날짜>/`, 공유 압축은 `C:/lightgame_ai/공유_<날짜>/`, 소리 도구는 `C:/lightgame_ai/Tools/GameAudio`. 프로젝트 안에는 실제 게임 에셋과 문서(CLAUDE.md·AGENTS.md·BP_STRUCTURE.md·가이드)만. 이전 AI(Codex 등)가 Saved에 남긴 작업 폴더 13개도 같은 날 `C:/lightgame_ai/Work/GaesinLight-이전작업/`으로 옮김(문서 경로 갱신, Saved/MaterialStats는 엔진 출력이라 유지).
 
+## 2026-12-04 깃 푸시·공유 압축
+- main 커밋·푸시 `003af9e`(41파일: 친구 병합 BP·데이터·Docs·Tools, 물리 블록 잠들기 끔, Splash.uasset, 문서). 레벨(Content/Code/Levels, 새 Level_Ending_1·2 포함)과 Content/Assets는 커밋 제외.
+- 공유 압축 `C:/lightgame_ai/공유_20261204`: Levels.zip(umap 12개 최상위), Assets.zip(146파일), GaesinLight_전체_20261204.zip(.git 포함, Saved·Intermediate·DerivedDataCache·Binaries 제외), SPECTRUM_1.0.0_20261203_r2_Windows.zip(Shipping 배포, 압축 안 `SPECTRUM/` 폴더에 GaesinLight.exe). 생성 스크립트 `C:/lightgame_ai/Work/GaesinLight-20261204/Share/make_zips.py`.
+
 ## 2026-12-03 물리 블록 잠들기 끔(보라 관통 낙하 패키징 실패 수정)
 - 증상(사용자, Shipping): Level_Main_1 시작 구역에서 보라로 BP_AvilityBlock3(Fixed)을 통과시키면 위 BP_AvilityBlock5(Physics)가 떨어져 압력판을 눌러야 하는데 안 떨어짐. 에디터 PIE에서는 정상.
 - 근본 원인: Chaos가 멈춘 물리 바디를 재움. 받침의 충돌 응답을 Ignore로 바꾸거나 크기·위치를 바꾸는 변화는 위에 잠든 블록을 깨우지 않음. 보라만 `WakeBlocksAbovePurple`로 수동 깨우기를 했는데, 이 함수가 `GetComponentByClass(StaticMeshComponent)`로 메시를 골라 블록5에서는 첫 컴포넌트인 빈 `SM_Floor_Plain_Light`(메시 None, NoCollision)를 깨움. PIE는 컴포넌트 순서가 달라 우연히 성공.
